@@ -10,33 +10,375 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgendaRouteImport } from './routes/agenda'
+import { Route as AnticiposRouteImport } from './routes/anticipos'
+import { Route as AprobacionesRouteImport } from './routes/aprobaciones'
+import { Route as BodegaRouteImport } from './routes/bodega'
+import { Route as ClientesRouteImport } from './routes/clientes'
+import { Route as CobrosRouteImport } from './routes/cobros'
+import { Route as ConfiguracionRouteImport } from './routes/configuracion'
+import { Route as CotizacionesRouteImport } from './routes/cotizaciones'
+import { Route as EspecialidadesRouteImport } from './routes/especialidades'
+import { Route as FacturasRouteImport } from './routes/facturas'
+import { Route as GruposRouteImport } from './routes/grupos'
+import { Route as HistoricoRouteImport } from './routes/historico'
+import { Route as ItemsRouteImport } from './routes/items'
+import { Route as KardexRouteImport } from './routes/kardex'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PortalRouteImport } from './routes/portal'
+import { Route as ProcesosRouteImport } from './routes/procesos'
+import { Route as RecepcionRouteImport } from './routes/recepcion'
+import { Route as RecuperarRouteImport } from './routes/recuperar'
+import { Route as RegistroRouteImport } from './routes/registro'
+import { Route as RepuestosRouteImport } from './routes/repuestos'
+import { Route as StockRouteImport } from './routes/stock'
+import { Route as TecnicosRouteImport } from './routes/tecnicos'
+import { Route as UsuariosRouteImport } from './routes/usuarios'
+import { Route as VehiculosRouteImport } from './routes/vehiculos'
+import { Route as SeguimientoTokenRouteImport } from './routes/seguimiento.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgendaRoute = AgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnticiposRoute = AnticiposRouteImport.update({
+  id: '/anticipos',
+  path: '/anticipos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprobacionesRoute = AprobacionesRouteImport.update({
+  id: '/aprobaciones',
+  path: '/aprobaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BodegaRoute = BodegaRouteImport.update({
+  id: '/bodega',
+  path: '/bodega',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesRoute = ClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrosRoute = CobrosRouteImport.update({
+  id: '/cobros',
+  path: '/cobros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracionRoute = ConfiguracionRouteImport.update({
+  id: '/configuracion',
+  path: '/configuracion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CotizacionesRoute = CotizacionesRouteImport.update({
+  id: '/cotizaciones',
+  path: '/cotizaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EspecialidadesRoute = EspecialidadesRouteImport.update({
+  id: '/especialidades',
+  path: '/especialidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FacturasRoute = FacturasRouteImport.update({
+  id: '/facturas',
+  path: '/facturas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GruposRoute = GruposRouteImport.update({
+  id: '/grupos',
+  path: '/grupos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoricoRoute = HistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemsRoute = ItemsRouteImport.update({
+  id: '/items',
+  path: '/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KardexRoute = KardexRouteImport.update({
+  id: '/kardex',
+  path: '/kardex',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcesosRoute = ProcesosRouteImport.update({
+  id: '/procesos',
+  path: '/procesos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecepcionRoute = RecepcionRouteImport.update({
+  id: '/recepcion',
+  path: '/recepcion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarRoute = RecuperarRouteImport.update({
+  id: '/recuperar',
+  path: '/recuperar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistroRoute = RegistroRouteImport.update({
+  id: '/registro',
+  path: '/registro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepuestosRoute = RepuestosRouteImport.update({
+  id: '/repuestos',
+  path: '/repuestos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockRoute = StockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicosRoute = TecnicosRouteImport.update({
+  id: '/tecnicos',
+  path: '/tecnicos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsuariosRoute = UsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VehiculosRoute = VehiculosRouteImport.update({
+  id: '/vehiculos',
+  path: '/vehiculos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeguimientoTokenRoute = SeguimientoTokenRouteImport.update({
+  id: '/seguimiento/$token',
+  path: '/seguimiento/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agenda': typeof AgendaRoute
+  '/anticipos': typeof AnticiposRoute
+  '/aprobaciones': typeof AprobacionesRoute
+  '/bodega': typeof BodegaRoute
+  '/clientes': typeof ClientesRoute
+  '/cobros': typeof CobrosRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/cotizaciones': typeof CotizacionesRoute
+  '/especialidades': typeof EspecialidadesRoute
+  '/facturas': typeof FacturasRoute
+  '/grupos': typeof GruposRoute
+  '/historico': typeof HistoricoRoute
+  '/items': typeof ItemsRoute
+  '/kardex': typeof KardexRoute
+  '/login': typeof LoginRoute
+  '/portal': typeof PortalRoute
+  '/procesos': typeof ProcesosRoute
+  '/recepcion': typeof RecepcionRoute
+  '/recuperar': typeof RecuperarRoute
+  '/registro': typeof RegistroRoute
+  '/repuestos': typeof RepuestosRoute
+  '/stock': typeof StockRoute
+  '/tecnicos': typeof TecnicosRoute
+  '/usuarios': typeof UsuariosRoute
+  '/vehiculos': typeof VehiculosRoute
+  '/seguimiento/$token': typeof SeguimientoTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agenda': typeof AgendaRoute
+  '/anticipos': typeof AnticiposRoute
+  '/aprobaciones': typeof AprobacionesRoute
+  '/bodega': typeof BodegaRoute
+  '/clientes': typeof ClientesRoute
+  '/cobros': typeof CobrosRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/cotizaciones': typeof CotizacionesRoute
+  '/especialidades': typeof EspecialidadesRoute
+  '/facturas': typeof FacturasRoute
+  '/grupos': typeof GruposRoute
+  '/historico': typeof HistoricoRoute
+  '/items': typeof ItemsRoute
+  '/kardex': typeof KardexRoute
+  '/login': typeof LoginRoute
+  '/portal': typeof PortalRoute
+  '/procesos': typeof ProcesosRoute
+  '/recepcion': typeof RecepcionRoute
+  '/recuperar': typeof RecuperarRoute
+  '/registro': typeof RegistroRoute
+  '/repuestos': typeof RepuestosRoute
+  '/stock': typeof StockRoute
+  '/tecnicos': typeof TecnicosRoute
+  '/usuarios': typeof UsuariosRoute
+  '/vehiculos': typeof VehiculosRoute
+  '/seguimiento/$token': typeof SeguimientoTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agenda': typeof AgendaRoute
+  '/anticipos': typeof AnticiposRoute
+  '/aprobaciones': typeof AprobacionesRoute
+  '/bodega': typeof BodegaRoute
+  '/clientes': typeof ClientesRoute
+  '/cobros': typeof CobrosRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/cotizaciones': typeof CotizacionesRoute
+  '/especialidades': typeof EspecialidadesRoute
+  '/facturas': typeof FacturasRoute
+  '/grupos': typeof GruposRoute
+  '/historico': typeof HistoricoRoute
+  '/items': typeof ItemsRoute
+  '/kardex': typeof KardexRoute
+  '/login': typeof LoginRoute
+  '/portal': typeof PortalRoute
+  '/procesos': typeof ProcesosRoute
+  '/recepcion': typeof RecepcionRoute
+  '/recuperar': typeof RecuperarRoute
+  '/registro': typeof RegistroRoute
+  '/repuestos': typeof RepuestosRoute
+  '/stock': typeof StockRoute
+  '/tecnicos': typeof TecnicosRoute
+  '/usuarios': typeof UsuariosRoute
+  '/vehiculos': typeof VehiculosRoute
+  '/seguimiento/$token': typeof SeguimientoTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/agenda'
+    | '/anticipos'
+    | '/aprobaciones'
+    | '/bodega'
+    | '/clientes'
+    | '/cobros'
+    | '/configuracion'
+    | '/cotizaciones'
+    | '/especialidades'
+    | '/facturas'
+    | '/grupos'
+    | '/historico'
+    | '/items'
+    | '/kardex'
+    | '/login'
+    | '/portal'
+    | '/procesos'
+    | '/recepcion'
+    | '/recuperar'
+    | '/registro'
+    | '/repuestos'
+    | '/stock'
+    | '/tecnicos'
+    | '/usuarios'
+    | '/vehiculos'
+    | '/seguimiento/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/agenda'
+    | '/anticipos'
+    | '/aprobaciones'
+    | '/bodega'
+    | '/clientes'
+    | '/cobros'
+    | '/configuracion'
+    | '/cotizaciones'
+    | '/especialidades'
+    | '/facturas'
+    | '/grupos'
+    | '/historico'
+    | '/items'
+    | '/kardex'
+    | '/login'
+    | '/portal'
+    | '/procesos'
+    | '/recepcion'
+    | '/recuperar'
+    | '/registro'
+    | '/repuestos'
+    | '/stock'
+    | '/tecnicos'
+    | '/usuarios'
+    | '/vehiculos'
+    | '/seguimiento/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/agenda'
+    | '/anticipos'
+    | '/aprobaciones'
+    | '/bodega'
+    | '/clientes'
+    | '/cobros'
+    | '/configuracion'
+    | '/cotizaciones'
+    | '/especialidades'
+    | '/facturas'
+    | '/grupos'
+    | '/historico'
+    | '/items'
+    | '/kardex'
+    | '/login'
+    | '/portal'
+    | '/procesos'
+    | '/recepcion'
+    | '/recuperar'
+    | '/registro'
+    | '/repuestos'
+    | '/stock'
+    | '/tecnicos'
+    | '/usuarios'
+    | '/vehiculos'
+    | '/seguimiento/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgendaRoute: typeof AgendaRoute
+  AnticiposRoute: typeof AnticiposRoute
+  AprobacionesRoute: typeof AprobacionesRoute
+  BodegaRoute: typeof BodegaRoute
+  ClientesRoute: typeof ClientesRoute
+  CobrosRoute: typeof CobrosRoute
+  ConfiguracionRoute: typeof ConfiguracionRoute
+  CotizacionesRoute: typeof CotizacionesRoute
+  EspecialidadesRoute: typeof EspecialidadesRoute
+  FacturasRoute: typeof FacturasRoute
+  GruposRoute: typeof GruposRoute
+  HistoricoRoute: typeof HistoricoRoute
+  ItemsRoute: typeof ItemsRoute
+  KardexRoute: typeof KardexRoute
+  LoginRoute: typeof LoginRoute
+  PortalRoute: typeof PortalRoute
+  ProcesosRoute: typeof ProcesosRoute
+  RecepcionRoute: typeof RecepcionRoute
+  RecuperarRoute: typeof RecuperarRoute
+  RegistroRoute: typeof RegistroRoute
+  RepuestosRoute: typeof RepuestosRoute
+  StockRoute: typeof StockRoute
+  TecnicosRoute: typeof TecnicosRoute
+  UsuariosRoute: typeof UsuariosRoute
+  VehiculosRoute: typeof VehiculosRoute
+  SeguimientoTokenRoute: typeof SeguimientoTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +390,219 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agenda': {
+      id: '/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anticipos': {
+      id: '/anticipos'
+      path: '/anticipos'
+      fullPath: '/anticipos'
+      preLoaderRoute: typeof AnticiposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprobaciones': {
+      id: '/aprobaciones'
+      path: '/aprobaciones'
+      fullPath: '/aprobaciones'
+      preLoaderRoute: typeof AprobacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bodega': {
+      id: '/bodega'
+      path: '/bodega'
+      fullPath: '/bodega'
+      preLoaderRoute: typeof BodegaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes': {
+      id: '/clientes'
+      path: '/clientes'
+      fullPath: '/clientes'
+      preLoaderRoute: typeof ClientesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobros': {
+      id: '/cobros'
+      path: '/cobros'
+      fullPath: '/cobros'
+      preLoaderRoute: typeof CobrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracion': {
+      id: '/configuracion'
+      path: '/configuracion'
+      fullPath: '/configuracion'
+      preLoaderRoute: typeof ConfiguracionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cotizaciones': {
+      id: '/cotizaciones'
+      path: '/cotizaciones'
+      fullPath: '/cotizaciones'
+      preLoaderRoute: typeof CotizacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/especialidades': {
+      id: '/especialidades'
+      path: '/especialidades'
+      fullPath: '/especialidades'
+      preLoaderRoute: typeof EspecialidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/facturas': {
+      id: '/facturas'
+      path: '/facturas'
+      fullPath: '/facturas'
+      preLoaderRoute: typeof FacturasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupos': {
+      id: '/grupos'
+      path: '/grupos'
+      fullPath: '/grupos'
+      preLoaderRoute: typeof GruposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/historico': {
+      id: '/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof HistoricoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/items': {
+      id: '/items'
+      path: '/items'
+      fullPath: '/items'
+      preLoaderRoute: typeof ItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kardex': {
+      id: '/kardex'
+      path: '/kardex'
+      fullPath: '/kardex'
+      preLoaderRoute: typeof KardexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/procesos': {
+      id: '/procesos'
+      path: '/procesos'
+      fullPath: '/procesos'
+      preLoaderRoute: typeof ProcesosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recepcion': {
+      id: '/recepcion'
+      path: '/recepcion'
+      fullPath: '/recepcion'
+      preLoaderRoute: typeof RecepcionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar': {
+      id: '/recuperar'
+      path: '/recuperar'
+      fullPath: '/recuperar'
+      preLoaderRoute: typeof RecuperarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registro': {
+      id: '/registro'
+      path: '/registro'
+      fullPath: '/registro'
+      preLoaderRoute: typeof RegistroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos': {
+      id: '/repuestos'
+      path: '/repuestos'
+      fullPath: '/repuestos'
+      preLoaderRoute: typeof RepuestosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock': {
+      id: '/stock'
+      path: '/stock'
+      fullPath: '/stock'
+      preLoaderRoute: typeof StockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnicos': {
+      id: '/tecnicos'
+      path: '/tecnicos'
+      fullPath: '/tecnicos'
+      preLoaderRoute: typeof TecnicosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/usuarios': {
+      id: '/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof UsuariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vehiculos': {
+      id: '/vehiculos'
+      path: '/vehiculos'
+      fullPath: '/vehiculos'
+      preLoaderRoute: typeof VehiculosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seguimiento/$token': {
+      id: '/seguimiento/$token'
+      path: '/seguimiento/$token'
+      fullPath: '/seguimiento/$token'
+      preLoaderRoute: typeof SeguimientoTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgendaRoute: AgendaRoute,
+  AnticiposRoute: AnticiposRoute,
+  AprobacionesRoute: AprobacionesRoute,
+  BodegaRoute: BodegaRoute,
+  ClientesRoute: ClientesRoute,
+  CobrosRoute: CobrosRoute,
+  ConfiguracionRoute: ConfiguracionRoute,
+  CotizacionesRoute: CotizacionesRoute,
+  EspecialidadesRoute: EspecialidadesRoute,
+  FacturasRoute: FacturasRoute,
+  GruposRoute: GruposRoute,
+  HistoricoRoute: HistoricoRoute,
+  ItemsRoute: ItemsRoute,
+  KardexRoute: KardexRoute,
+  LoginRoute: LoginRoute,
+  PortalRoute: PortalRoute,
+  ProcesosRoute: ProcesosRoute,
+  RecepcionRoute: RecepcionRoute,
+  RecuperarRoute: RecuperarRoute,
+  RegistroRoute: RegistroRoute,
+  RepuestosRoute: RepuestosRoute,
+  StockRoute: StockRoute,
+  TecnicosRoute: TecnicosRoute,
+  UsuariosRoute: UsuariosRoute,
+  VehiculosRoute: VehiculosRoute,
+  SeguimientoTokenRoute: SeguimientoTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## RafiPlus architecture
+- Keep the TanStack Start file router; each workshop section has its own route because navigation and SSR must stay native to this project.
+- Place demo entities and company-scoped selectors in `src/components/rafiplus/data.ts`; never imply that mock operations persist or contact external services.
+- Share company and theme state through RafiProvider above AppShell so switching companies does not reset the demo session.
+- Define all application colors as semantic OKLCH tokens in src/styles.css; keep branded third-party artwork unchanged.
+- Store only the theme preference in browser storage; business records remain in-memory mock data until a real data phase is explicitly requested.
