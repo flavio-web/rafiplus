@@ -1,6 +1,13 @@
-# RafiPlus — alcance inicial
-- [x] Sistema visual claro/oscuro y layouts de panel, acceso y portal.
-- [x] Selector multiempresa y contexto de datos mock.
-- [x] Dashboard con indicadores, gráficas, citas y atención.
-- [x] Rutas esquemáticas navegables para módulos y seguimiento público.
-- [x] Comprobar temas, navegación, cambio de empresa y móvil.
+# RafiPlus — módulos
+- [x] Sistema visual, layouts, selector multiempresa y dashboard.
+- [ ] Componentes reutilizables (tabla con filtros, dictado, fotos, firma, QR).
+- [ ] Recepción completa (wizard de 7 pasos).
+- [ ] Tablero de procesos con arrastre, panel de orden y control de calidad.
+- [ ] Cotizaciones, aprobaciones y solicitudes de repuestos.
+- [ ] Inventario: ítems, grupos, stock, kardex y bodega.
+- [ ] Clientes, vehículos e histórico.
+- [ ] Técnicos, especialidades y usuarios.
+- [ ] Agenda con calendario y check-in.
+- [ ] Facturación, cobros y anticipos.
+- [ ] Configuración completa de la empresa.
+- [ ] Portal del cliente, seguimiento público y registro con OTP.
