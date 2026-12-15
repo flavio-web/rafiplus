@@ -35,6 +35,6 @@ use the editor.
 - Share company and theme state through RafiProvider above AppShell so switching companies does not reset the demo session.
 - Define all application colors as semantic OKLCH tokens in src/styles.css; keep branded third-party artwork unchanged.
 - Store only the theme preference in browser storage; business records remain in-memory mock data until a real data phase is explicitly requested.
-- Keep records that several screens change (orders, quotes, appointments, inventory, invoices) in RafiProvider state seeded from data.ts; a change in one module must show in the others during the demo session.
+- Keep records that several screens change (orders, quotes, appointments, inventory, invoices, vehicles, customers) in RafiProvider state seeded from data.ts; a change in one module must show in the others during the demo session.
 - One file per module area in `src/components/rafiplus/` (reception, kanban, quotes, inventory, people, agenda, billing, settings, portal) with shared widgets in `kit.tsx`; route files only mount them, so screens stay independent of the router.
 - Put pricing and balance rules as pure functions in data.ts with a test in src/test; screens must not recompute them inline.

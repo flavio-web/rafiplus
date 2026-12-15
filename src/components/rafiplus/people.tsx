@@ -3,12 +3,12 @@ import {Link} from '@tanstack/react-router';
 import {Plus,UserPlus,Check,Minus,Share2,Wrench,Phone} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,PlateBadge,StatusBadge} from './shared';
-import {vehicles,customers,companies,technicians,specialties as seedSpecialties,appUsers,roles,permissions,currency,number,initials,maintenanceRules,type Customer,type Vehicle,type WorkOrder,type Technician,type AppUser} from './data';
+import {companies,technicians,specialties as seedSpecialties,appUsers,roles,permissions,currency,number,initials,maintenanceRules,type Customer,type Vehicle,type WorkOrder,type Technician,type AppUser} from './data';
 import {useRafi} from './context';
 import {DataTable,Drawer,Modal,Info,Chip,Timeline,TabBar,EmptyState,copyText,type Column} from './kit';
 
 export function Clients(){
- const {orders,invoices,company}=useRafi();const [open,setOpen]=useState<string|null>(null);const [tab,setTab]=useState('Datos');const c=customers.find(x=>x.id===open);
+ const {orders,invoices,company,customers,vehicles}=useRafi();const [open,setOpen]=useState<string|null>(null);const [tab,setTab]=useState('Datos');const c=customers.find(x=>x.id===open);
  const columns:Column<Customer>[]=[{header:'CLIENTE',cell:r=><div className="client-cell"><span className="avatar">{initials(r.name)}</span><div><strong>{r.name}</strong><span>{r.idNumber}</span></div></div>,sort:r=>r.name},{header:'CONTACTO',cell:r=><div className="cell-stack"><strong>{r.phone}</strong><small>{r.email||'No tiene correo'}</small></div>},{header:'CIUDAD',cell:r=>r.city,sort:r=>r.city},{header:'VEHÍCULOS',cell:r=>vehicles.filter(x=>x.owner===r.name).map(x=>x.plate).join(', '),sort:r=>vehicles.filter(x=>x.owner===r.name).length},{header:'SALDO',cell:r=>r.balance?<strong className="text-warning">{currency(r.balance)}</strong>:'Sin saldo pendiente',sort:r=>r.balance,align:'right'}];
  const cOrders=c?orders.filter(o=>o.vehicle.owner===c.name&&o.companyId===company.id):[];const cInvoices=c?invoices.filter(i=>i.customer===c.name&&i.companyId===company.id):[];
  return <><PageHeading title="Clientes" description="Personas que confían en tu taller. Mantén todo a mano."><Link to="/recepcion" className="button-primary"><UserPlus size={16}/>Nuevo cliente en recepción</Link></PageHeading>
@@ -22,7 +22,7 @@ export function Clients(){
 }
 
 export function Vehicles(){
- const {orders,company}=useRafi();const [open,setOpen]=useState<string|null>(null);const [shares,setShares]=useState<Record<string,string>>({});const x=vehicles.find(v=>v.id===open);
+ const {orders,company,vehicles}=useRafi();const [open,setOpen]=useState<string|null>(null);const [shares,setShares]=useState<Record<string,string>>({});const x=vehicles.find(v=>v.id===open);
  const state=(r:Vehicle)=>r.km%3===0?'Vencido':r.km%2===0?'Próximo':'Al día';
  const columns:Column<Vehicle>[]=[{header:'PLACA',cell:r=><PlateBadge plate={r.plate}/>,sort:r=>r.plate},{header:'VEHÍCULO',cell:r=><div className="cell-stack"><strong>{r.brand} {r.model}</strong><small>{r.year} · {r.color} · {r.fuel}</small></div>,sort:r=>`${r.brand} ${r.model}`},{header:'PROPIETARIO',cell:r=>r.owner,sort:r=>r.owner},{header:'KILOMETRAJE',cell:r=>`${number(r.km)} km`,sort:r=>r.km,align:'right'},{header:'MANTENIMIENTO',cell:r=><StatusBadge status={state(r)}/>}];
  return <><PageHeading title="Vehículos" description="Cada vehículo tiene una historia. Encuentra todos sus detalles aquí."/>

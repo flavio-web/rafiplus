@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {format,parseISO} from 'date-fns';
 import {es} from 'date-fns/locale';
 import {ArrowLeft,ArrowRight,CalendarPlus,Car,Check,CheckCircle2,Clock,MapPin,Plus,Search,Share2} from 'lucide-react';
-import {companies,companyBranches,customers,shortDate,slotsTaken,vehicles,SLOT_CAPACITY,TODAY,type Appointment,type Vehicle} from './data';
+import {companies,companyBranches,shortDate,slotsTaken,SLOT_CAPACITY,TODAY,type Appointment,type Vehicle} from './data';
 import {useRafi} from './context';
 import {VoiceTextarea,QRCodeCard,Chip,Info,EmptyState,copyText,downloadFile} from './kit';
 
@@ -12,14 +12,13 @@ const bookingServices=['Cambio de aceite','Mantenimiento preventivo','Revisión 
 const origins=['Teléfono','Presencial'];
 const emptyDraft={plate:'',brand:'',model:'',owner:'',phone:''};
 interface VehiclePick {plate:string;label:string;owner:string;phone:string}
-const toPick=(x:Vehicle):VehiclePick=>({plate:x.plate,label:`${x.brand} ${x.model}`,owner:x.owner,phone:customers.find(c=>c.name===x.owner)?.phone??''});
 
 /**
  * Agendamiento en 4 pasos. El cliente lo usa desde el portal con sus vehículos;
  * el taller lo usa desde la agenda con su sucursal ya elegida y cualquier cliente.
  */
 export function BookingFlow({mode,defaultCompanyId,clientName='',clientVehicles=[],onDone}:{mode:'cliente'|'taller';defaultCompanyId:string;clientName?:string;clientVehicles?:Vehicle[];onDone:(created?:Appointment)=>void}){
- const {appts,addAppt}=useRafi();const staff=mode==='taller';
+ const {appts,addAppt,vehicles,customers}=useRafi();const toPick=(x:Vehicle):VehiclePick=>({plate:x.plate,label:`${x.brand} ${x.model}`,owner:x.owner,phone:customers.find(c=>c.name===x.owner)?.phone??''});const staff=mode==='taller';
  const shops=staff?companyBranches(defaultCompanyId):companies;const days=staff?[TODAY,...clientDays]:clientDays;
  const [extra,setExtra]=useState<VehiclePick[]>([]);const pool=staff?[...vehicles.map(toPick),...extra]:clientVehicles.map(toPick);
  const [step,setStep]=useState(1);const [companyId,setCompanyId]=useState(defaultCompanyId);const [plate,setPlate]=useState(staff?'':pool[0]?.plate??'');const [q,setQ]=useState('');const [adding,setAdding]=useState(false);const [draft,setDraft]=useState(emptyDraft);const [draftError,setDraftError]=useState('');

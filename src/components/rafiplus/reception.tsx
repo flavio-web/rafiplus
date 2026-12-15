@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {Link} from '@tanstack/react-router';
-import {Car,ClipboardList,Search,CheckCircle2,AlertTriangle,Printer,MessageCircle,Sparkles,Lightbulb,Fuel,UserCheck,ArrowRight} from 'lucide-react';
+import {Plus,Car,ClipboardList,Search,CheckCircle2,AlertTriangle,Printer,MessageCircle,Sparkles,Lightbulb,Fuel,UserCheck,ArrowRight} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,PlateBadge,StatusBadge} from './shared';
-import {vehicles,customers,maintenanceRules,symptomHints,technicianNames,number,type WorkOrder} from './data';
+import {maintenanceRules,symptomHints,technicianNames,number,type WorkOrder,type Vehicle,type Customer} from './data';
 import {useRafi} from './context';
 import {VoiceTextarea,PhotoSlot,SignaturePad,QRCodeCard,Modal,Timeline,printPage} from './kit';
 
@@ -11,14 +11,47 @@ const photoSlots=['Frente','Atrás','Lateral izquierdo','Lateral derecho','Table
 const zones=['Parachoques delantero','Capó','Guardafango izq.','Parabrisas','Guardafango der.','Puerta del. izq.','Techo','Puerta del. der.','Puerta tras. izq.','Maletero','Puerta tras. der.','Parachoques trasero'];
 const fuelLabels=['Vacío','1/8','1/4','3/8','1/2','5/8','3/4','7/8','Lleno'];
 const requestable=['Cambio de aceite','Alineación y balanceo','Revisión de frenos','Revisión de 21 puntos','Lavado de cortesía'];
-const emptyVehicle={brand:'',model:'',year:'',color:'',engine:'',fuel:'Gasolina',kind:'SUV',use:'Particular',vin:''};
-const emptyCustomer={name:'',phone:'',email:'',address:''};
+
+const blankVehicle={brand:'',model:'',year:'',color:'',engine:'',fuel:'Gasolina',kind:'SUV',vin:''};
+function VehicleForm({plate,hint,taken,onSave,onCancel}:{plate:string;hint:string;taken:(plate:string)=>boolean;onSave:(v:Vehicle)=>void;onCancel:()=>void}){
+ const [first='',...rest]=hint.split(' ');const [p,setP]=useState(plate);const [f,setF]=useState({...blankVehicle,brand:first,model:rest.join(' ')});const [error,setError]=useState('');
+ const save=()=>{const clean=p.toUpperCase().replace(/[^A-Z0-9]/g,'');const year=Number(f.year);
+  if(!/^[A-Z]{3}\d{3,4}$/.test(clean))return setError('Escribe la placa con 3 letras y 3 o 4 números, por ejemplo PBX5678.');
+  if(taken(clean))return setError('Ya existe un vehículo con esa placa. Búscalo en la recepción.');
+  if(!f.brand.trim()||!f.model.trim())return setError('Completa la marca y el modelo.');
+  if(!Number.isInteger(year)||year<1950||year>2027)return setError('Escribe el año del vehículo con 4 dígitos, por ejemplo 2022.');
+  onSave({id:`v-${clean}`,plate:clean,brand:f.brand.trim(),model:f.model.trim(),year,km:0,owner:'',color:f.color.trim()||'Sin registrar',fuel:f.fuel,engine:f.engine.trim()||'Sin registrar',vin:f.vin.trim(),kind:f.kind});};
+ return <form className="space-y-4" onSubmit={e=>{e.preventDefault();save();}}><div className="form-grid">
+  <label className="field-label">Placa<input value={p} onChange={e=>setP(e.target.value)} placeholder="PBX5678" maxLength={8} autoCapitalize="characters"/></label><label className="field-label">Año<input type="number" inputMode="numeric" value={f.year} onChange={e=>setF({...f,year:e.target.value})} placeholder="2022"/></label>
+  <label className="field-label">Marca<input value={f.brand} onChange={e=>setF({...f,brand:e.target.value})} placeholder="Chevrolet"/></label><label className="field-label">Modelo<input value={f.model} onChange={e=>setF({...f,model:e.target.value})} placeholder="Tracker"/></label>
+  <label className="field-label">Color (opcional)<input value={f.color} onChange={e=>setF({...f,color:e.target.value})}/></label><label className="field-label">Cilindraje (opcional)<input value={f.engine} onChange={e=>setF({...f,engine:e.target.value})} placeholder="1.6"/></label>
+  <label className="field-label">Combustible<select value={f.fuel} onChange={e=>setF({...f,fuel:e.target.value})}><option>Gasolina</option><option>Diésel</option><option>Híbrido</option><option>Eléctrico</option></select></label><label className="field-label">Tipo<select value={f.kind} onChange={e=>setF({...f,kind:e.target.value})}><option>SUV</option><option>Automóvil</option><option>Camioneta</option><option>Furgoneta</option><option>Moto</option></select></label>
+  <label className="field-label">VIN / chasis (opcional)<input value={f.vin} onChange={e=>setF({...f,vin:e.target.value})}/></label></div>
+  {error&&<p className="text-danger text-sm" role="alert">{error}</p>}
+  <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={onCancel}>Cancelar</button><button type="submit" className="button-primary">Guardar vehículo</button></div></form>;
+}
+function CustomerForm({idNumber,city,taken,onSave,onCancel}:{idNumber:string;city:string;taken:(id:string)=>boolean;onSave:(c:Customer)=>void;onCancel:()=>void}){
+ const [f,setF]=useState({idNumber,name:'',phone:'',email:'',city,address:''});const [noEmail,setNoEmail]=useState(false);const [error,setError]=useState('');
+ const save=()=>{const id=f.idNumber.trim();
+  if(!/^\d{10}(\d{3})?$/.test(id))return setError('La cédula tiene 10 dígitos y el RUC 13.');
+  if(taken(id))return setError('Ya existe un cliente con esa cédula o RUC. Búscalo en la recepción.');
+  if(!f.name.trim()||!f.phone.trim())return setError('Completa el nombre y el teléfono del cliente.');
+  if(!noEmail&&!/^\S+@\S+\.\S+$/.test(f.email.trim()))return setError('Escribe un correo válido o marca «No tiene correo».');
+  onSave({id:`c-${id}`,name:f.name.trim(),idNumber:id,phone:f.phone.trim(),email:noEmail?'':f.email.trim(),city:f.city.trim()||city,address:f.address.trim()||'Sin registrar',balance:0});};
+ return <form className="space-y-4" onSubmit={e=>{e.preventDefault();save();}}><div className="form-grid">
+  <label className="field-label">Cédula / RUC<input inputMode="numeric" value={f.idNumber} onChange={e=>setF({...f,idNumber:e.target.value})} placeholder="1712345678"/></label><label className="field-label">Nombre del cliente<input value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="Nombre y apellido"/></label>
+  <label className="field-label">Teléfono<input inputMode="tel" value={f.phone} onChange={e=>setF({...f,phone:e.target.value})} placeholder="099 123 4567"/></label><label className="field-label">Correo electrónico<input type="email" disabled={noEmail} value={noEmail?'':f.email} onChange={e=>setF({...f,email:e.target.value})} placeholder="cliente@correo.com"/></label>
+  <label className="field-label">Ciudad<input value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label><label className="field-label">Dirección (opcional)<input value={f.address} onChange={e=>setF({...f,address:e.target.value})}/></label></div>
+  <label className="checkbox-label"><input type="checkbox" checked={noEmail} onChange={e=>setNoEmail(e.target.checked)}/>No tiene correo</label>
+  {error&&<p className="text-danger text-sm" role="alert">{error}</p>}
+  <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={onCancel}>Cancelar</button><button type="submit" className="button-primary">Guardar cliente</button></div></form>;
+}
 
 export function Reception({appointment}:{appointment?:string}){
- const {company,appts,orders,addOrder}=useRafi();
+ const {company,appts,orders,addOrder,vehicles,customers,saveVehicle,addCustomer}=useRafi();
  const a=appts.find(x=>x.id===appointment&&x.companyId===company.id);
- const [plate,setPlate]=useState(a?.plate??'');const [km,setKm]=useState('');const [nv,setNv]=useState(emptyVehicle);
- const [idNumber,setIdNumber]=useState(customers.find(c=>c.name===a?.customer)?.idNumber??'');const [nc,setNc]=useState(emptyCustomer);const [noEmail,setNoEmail]=useState(false);
+ const [plate,setPlate]=useState(a?.plate??'');const [km,setKm]=useState('');const [newVehicle,setNewVehicle]=useState(false);
+ const [idNumber,setIdNumber]=useState(customers.find(c=>c.name===a?.customer)?.idNumber??'');const [newCustomer,setNewCustomer]=useState(false);
  const [notOwner,setNotOwner]=useState(false);const [bearer,setBearer]=useState({name:'',phone:'',canApprove:false});
  const [report,setReport]=useState(a?.description??'');const [serviceType,setServiceType]=useState('Preventivo');const [corrective,setCorrective]=useState({symptom:'',condition:'',previous:''});const [requested,setRequested]=useState<string[]>([]);
  const [recs,setRecs]=useState<string[]>([]);const [photos,setPhotos]=useState<string[]>([]);const [damage,setDamage]=useState<string[]>([]);const [fuel,setFuel]=useState(4);
@@ -32,9 +65,9 @@ export function Reception({appointment}:{appointment?:string}){
  const recommendations=maintenanceRules.map(r=>{const since=r.sinceKm+(vehicle&&kmValue>vehicle.km?kmValue-vehicle.km:0);return {...r,since,state:since>=r.everyKm?'Vencido':since>=r.everyKm*0.85?'Próximo':'Al día'};});
  const hints=symptomHints.filter(h=>h.match.test(`${report} ${corrective.symptom}`));
  const issues=[
-  ...(!plateReady?['Ingresa la placa del vehículo (ej. PBX5678)']:!vehicle&&(!nv.brand||!nv.model||!nv.year)?['Completa marca, modelo y año del vehículo nuevo']:[]),
+  ...(!plateReady?['Ingresa la placa del vehículo (ej. PBX5678)']:!vehicle?[`Registra el vehículo ${cleanPlate}: todavía no existe`]:[]),
   ...(!km?['Falta el kilometraje de hoy']:vehicle&&kmValue<vehicle.km?[`El kilometraje es menor al último registrado (${number(vehicle.km)} km)`]:[]),
-  ...(!idReady?['Ingresa la cédula (10 dígitos) o el RUC (13 dígitos) del cliente']:!customer?[...(!nc.name||!nc.phone?['Completa el nombre y el teléfono del cliente']:[]),...(!nc.email&&!noEmail?['Falta el correo, o marca «No tiene correo»']:[])]:[]),
+  ...(!idReady?['Ingresa la cédula (10 dígitos) o el RUC (13 dígitos) del cliente']:!customer?['Registra al cliente: esa cédula o RUC todavía no existe']:[]),
   ...(notOwner&&!bearer.name?['Falta el nombre de quien trae el auto']:[]),
   ...(!report.trim()?['Describe el motivo de la visita']:[]),
   ...(serviceType==='Correctivo'&&!corrective.symptom?['Para un correctivo, indica el síntoma']:[]),
@@ -42,9 +75,10 @@ export function Reception({appointment}:{appointment?:string}){
   ...(!consent?['Falta la autorización de tratamiento de datos']:[]),
  ];
  const receive=()=>{
+  if(!vehicle||!customer)return;
   const next=Math.max(...orders.map(o=>Number(o.id.slice(3))))+1;const id=`OT-${String(next).padStart(4,'0')}`;
-  const owner=customer?.name??nc.name;const base=vehicle??{id:`new-${next}`,plate:cleanPlate,brand:nv.brand,model:nv.model,year:Number(nv.year),km:kmValue,owner,color:nv.color,fuel:nv.fuel,engine:nv.engine,vin:nv.vin,kind:nv.kind};
-  const order:WorkOrder={id,companyId:company.id,vehicle:{...base,km:kmValue},status:'Recepcionado',technician:technician||'Sin asignar',priority,service:serviceType==='Correctivo'?'Diagnóstico general':'Mantenimiento preventivo',type:serviceType==='Garantía'?'Correctivo':serviceType,minutes:0,alerts:[],date:'14/12/2026',total:0};
+  const current:Vehicle={...vehicle,km:kmValue,owner:vehicle.owner||customer.name};saveVehicle(current);
+  const order:WorkOrder={id,companyId:company.id,vehicle:current,status:'Recepcionado',technician:technician||'Sin asignar',priority,service:serviceType==='Correctivo'?'Diagnóstico general':'Mantenimiento preventivo',type:serviceType==='Garantía'?'Correctivo':serviceType,minutes:0,alerts:[],date:'14/12/2026',total:0};
   addOrder(order);setDone({id,link:`${window.location.origin}/seguimiento/demo`});
  };
 
@@ -53,23 +87,16 @@ export function Reception({appointment}:{appointment?:string}){
  <div className="reception-layout"><div className="space-y-5">
   <section className="panel form-section"><h2><b>1</b>El vehículo</h2>
    <div className="form-grid"><label className="field-label">Placa<input placeholder="Ej. PBX5678" value={plate} onChange={e=>setPlate(e.target.value)} autoCapitalize="characters"/></label><label className="field-label">Kilometraje de hoy<input type="number" inputMode="numeric" placeholder={vehicle?`Último: ${number(vehicle.km)}`:'42600'} value={km} onChange={e=>setKm(e.target.value)}/></label></div>
-   {vehicle?<div className="vehicle-preview found"><Car size={35}/><div><h3>{vehicle.brand} {vehicle.model} · {vehicle.year}</h3><p>{vehicle.color} · {vehicle.engine} · {vehicle.fuel} · Propietario: {vehicle.owner}</p></div><PlateBadge plate={vehicle.plate}/></div>
-   :plateReady?<div className="inline-create"><p><Search size={15}/>No encontramos la placa <strong>{cleanPlate}</strong>. Regístrala ahora:</p><div className="form-grid three">
-     <label className="field-label">Marca<input value={nv.brand} onChange={e=>setNv({...nv,brand:e.target.value})} placeholder="Chevrolet"/></label><label className="field-label">Modelo<input value={nv.model} onChange={e=>setNv({...nv,model:e.target.value})} placeholder="Tracker"/></label><label className="field-label">Año<input type="number" value={nv.year} onChange={e=>setNv({...nv,year:e.target.value})} placeholder="2022"/></label>
-     <label className="field-label">Color<input value={nv.color} onChange={e=>setNv({...nv,color:e.target.value})}/></label><label className="field-label">Cilindraje<input value={nv.engine} onChange={e=>setNv({...nv,engine:e.target.value})} placeholder="1.6"/></label><label className="field-label">Combustible<select value={nv.fuel} onChange={e=>setNv({...nv,fuel:e.target.value})}><option>Gasolina</option><option>Diésel</option><option>Híbrido</option><option>Eléctrico</option></select></label>
-     <label className="field-label">Tipo<select value={nv.kind} onChange={e=>setNv({...nv,kind:e.target.value})}><option>SUV</option><option>Automóvil</option><option>Camioneta</option><option>Furgoneta</option><option>Moto</option></select></label><label className="field-label">Servicio<select value={nv.use} onChange={e=>setNv({...nv,use:e.target.value})}><option>Particular</option><option>Público</option><option>Comercial</option></select></label><label className="field-label">VIN / chasis<input value={nv.vin} onChange={e=>setNv({...nv,vin:e.target.value})}/></label>
-    </div><div className="mt-4 max-w-56"><PhotoSlot label="Matrícula (opcional)"/></div></div>
-   :<div className="vehicle-preview"><Car size={35}/><div><h3>Busca un vehículo por su placa</h3><p>Sus datos e historial aparecerán aquí. Prueba con PBX5678.</p></div></div>}
+   {vehicle?<div className="vehicle-preview found"><Car size={35}/><div><h3>{vehicle.brand} {vehicle.model} · {vehicle.year}</h3><p>{vehicle.color} · {vehicle.engine} · {vehicle.fuel} · Propietario: {vehicle.owner||'se define con el cliente del paso 2'}</p></div><PlateBadge plate={vehicle.plate}/></div>
+   :plateReady?<div className="inline-create"><p><Search size={15}/>No encontramos la placa <strong>{cleanPlate}</strong>. Regístrala sin salir de la recepción.</p><button type="button" className="button-primary mt-3" onClick={()=>setNewVehicle(true)}><Plus size={15}/>Registrar vehículo</button></div>
+   :<div className="vehicle-preview"><Car size={35}/><div><h3>Busca un vehículo por su placa</h3><p>Sus datos e historial aparecerán aquí. Prueba con PBX5678.</p></div><button type="button" className="button-outline" onClick={()=>setNewVehicle(true)}><Plus size={15}/>Vehículo nuevo</button></div>}
   </section>
 
   <section className="panel form-section"><h2><b>2</b>Cliente / quién trae el auto</h2>
    <label className="field-label max-w-sm">Cédula / RUC<input inputMode="numeric" placeholder="Ej. 1712345678" value={idNumber} onChange={e=>setIdNumber(e.target.value)}/></label>
-   {vehicle&&!customer&&<button type="button" className="link-button" onClick={()=>setIdNumber(customers.find(c=>c.name===vehicle.owner)?.idNumber??'')}>Usar al propietario registrado: {vehicle.owner}</button>}
+   {vehicle&&!customer&&customers.some(c=>c.name===vehicle.owner)&&<button type="button" className="link-button" onClick={()=>setIdNumber(customers.find(c=>c.name===vehicle.owner)?.idNumber??'')}>Usar al propietario registrado: {vehicle.owner}</button>}
    {customer?<div className="vehicle-preview found"><UserCheck size={30}/><div><h3>{customer.name}</h3><p>{customer.phone} · {customer.email||'No tiene correo'} · {customer.address}, {customer.city}</p></div></div>
-   :idReady&&<div className="inline-create"><p><Search size={15}/>Cliente nuevo. Se creará al recibir el vehículo:</p><div className="form-grid">
-     <label className="field-label">Nombre del cliente<input value={nc.name} onChange={e=>setNc({...nc,name:e.target.value})} placeholder="Nombre y apellido"/></label><label className="field-label">Teléfono<input inputMode="tel" value={nc.phone} onChange={e=>setNc({...nc,phone:e.target.value})} placeholder="099 123 4567"/></label>
-     <label className="field-label">Correo electrónico<input type="email" disabled={noEmail} value={noEmail?'':nc.email} onChange={e=>setNc({...nc,email:e.target.value})} placeholder="cliente@correo.com"/></label><label className="field-label">Dirección<input value={nc.address} onChange={e=>setNc({...nc,address:e.target.value})}/></label></div>
-     <label className="checkbox-label"><input type="checkbox" checked={noEmail} onChange={e=>setNoEmail(e.target.checked)}/>No tiene correo</label></div>}
+   :<div className="inline-create"><p><Search size={15}/>{idReady?<>No encontramos un cliente con <strong>{idNumber.trim()}</strong>. Regístralo sin salir de la recepción.</>:'¿Es un cliente nuevo? Regístralo aquí mismo.'}</p><button type="button" className="button-primary mt-3" onClick={()=>setNewCustomer(true)}><Plus size={15}/>Registrar cliente</button></div>}
    <label className="checkbox-label"><input type="checkbox" checked={notOwner} onChange={e=>setNotOwner(e.target.checked)}/>Quien trae el auto no es el dueño</label>
    {notOwner&&<div className="inline-create"><div className="form-grid"><label className="field-label">Nombre de quien lo trae<input value={bearer.name} onChange={e=>setBearer({...bearer,name:e.target.value})}/></label><label className="field-label">Teléfono de contacto<input inputMode="tel" value={bearer.phone} onChange={e=>setBearer({...bearer,phone:e.target.value})}/></label></div><label className="checkbox-label"><input type="checkbox" checked={bearer.canApprove} onChange={e=>setBearer({...bearer,canApprove:e.target.checked})}/>Puede aprobar trabajos adicionales en nombre del dueño</label></div>}
   </section>
@@ -109,6 +136,8 @@ export function Reception({appointment}:{appointment?:string}){
 
  <aside className="panel vehicle-history"><h2><ClipboardList size={17}/>Historial del vehículo</h2>{vehicle?<><PlateBadge plate={vehicle.plate}/><h3>{vehicle.brand} {vehicle.model} · {vehicle.year}</h3><Timeline items={[{title:'Cambio de aceite y filtros',meta:`12/09/2026 · ${number(Math.max(0,vehicle.km-5000))} km`,text:'OT-0984 · Servicio completado'},{title:'Revisión de frenos',meta:`18/06/2026 · ${number(Math.max(0,vehicle.km-10200))} km`,text:'OT-0812 · Servicio completado'},{title:'Mantenimiento preventivo',meta:`21/03/2026 · ${number(Math.max(0,vehicle.km-15400))} km`,text:'OT-0655 · Servicio completado'}]}/><div className="maintenance-note"><strong>Próximo mantenimiento</strong><p>Cambio de aceite · {number(vehicle.km)} km</p><StatusBadge status="Próximo"/></div></>:<p className="text-muted-foreground text-xs leading-relaxed">Cuando ingreses una placa registrada verás aquí sus servicios anteriores y el próximo mantenimiento.</p>}</aside></div>
 
+ <Modal open={newVehicle} onClose={()=>setNewVehicle(false)} title="Registrar vehículo">{newVehicle&&<VehicleForm plate={cleanPlate} hint={a&&a.plate===cleanPlate?a.vehicle:''} taken={p=>vehicles.some(x=>x.plate===p)} onCancel={()=>setNewVehicle(false)} onSave={v=>{saveVehicle({...v,owner:customer?.name??''});setPlate(v.plate);setNewVehicle(false);toast.success(`Vehículo ${v.plate} registrado`);}}/>}</Modal>
+ <Modal open={newCustomer} onClose={()=>setNewCustomer(false)} title="Registrar cliente">{newCustomer&&<CustomerForm idNumber={idNumber.trim()} city={company.city} taken={id=>customers.some(c=>c.idNumber===id)} onCancel={()=>setNewCustomer(false)} onSave={c=>{addCustomer(c);if(vehicle&&!vehicle.owner)saveVehicle({...vehicle,owner:c.name});setIdNumber(c.idNumber);setNewCustomer(false);toast.success(`Cliente ${c.name} registrado`);}}/>}</Modal>
  <Modal open={terms} onClose={()=>setTerms(false)} title="Condiciones de servicio"><ol className="terms-list"><li>El taller no se responsabiliza por objetos de valor no declarados en la recepción.</li><li>Los trabajos adicionales requieren aprobación previa del cliente o de la persona autorizada.</li><li>La mano de obra tiene garantía de 90 días. Los repuestos conservan la garantía del fabricante.</li><li>Pasados 3 días de la notificación de entrega se cobrará bodegaje diario.</li></ol><p className="section-help">Texto de ejemplo. Las condiciones reales se definen en Configuración › Parámetros.</p></Modal>
  <Modal open={done!==null} onClose={()=>setDone(null)} title={`Vehículo recibido · ${done?.id??''}`}><p className="text-sm text-muted-foreground">La orden ya aparece en el tablero de procesos en «Recepcionado». Comparte este enlace para que el cliente siga su vehículo.</p>{done&&<QRCodeCard value={done.link} title="Seguimiento del cliente" caption={`${done.link} · enlace de ejemplo de esta demostración`}/>}<div className="flex flex-wrap gap-2"><button className="button-outline" onClick={printPage}><Printer size={15}/>Imprimir OT</button><button className="button-outline" onClick={()=>toast.info('En la demostración no se envían mensajes de WhatsApp.')}><MessageCircle size={15}/>Enviar por WhatsApp</button><Link to="/procesos" className="button-primary">Ir al tablero<ArrowRight size={15}/></Link></div></Modal>
  </>;
