@@ -130,3 +130,7 @@ export const symptomHints: {match:RegExp;hint:string}[] = [
 ];
 /** Saldo por cobrar: el total menos la retención del cliente y lo ya cobrado. Solo las facturas autorizadas se cobran. */
 export function invoiceBalance(i:Pick<Invoice,'total'|'retention'|'paid'|'status'>) { return i.status==='Autorizada'?Math.max(0,Math.round((i.total-i.retention-i.paid)*100)/100):0; }
+/** Citas: cupos por horario y talleres entre los que el personal puede agendar (el propio y sus sucursales). */
+export const SLOT_CAPACITY = 2;
+export function slotsTaken(list:Pick<Appointment,'companyId'|'date'|'time'|'status'>[], companyId:string, date:string, time:string) { return list.filter(a=>a.companyId===companyId&&a.date===date&&a.time===time&&!['Cancelada','No asistió'].includes(a.status)).length; }
+export function companyBranches(companyId:string) { const root=companies.find(c=>c.id===companyId)?.parentId ?? companyId; return companies.filter(c=>c.id===root||c.parentId===root); }
