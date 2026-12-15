@@ -8,6 +8,16 @@ import {useRafi} from './context';
 import {Drawer,Modal,TabBar,Chip,Info,EmptyState,PhotoSlot} from './kit';
 
 const duration=(m:number)=>`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} m`;
+const stageTone:Record<string,string>={
+ 'Agendado':'agendado',
+ 'Recepcionado':'recepcionado',
+ 'Diagnóstico':'diagnostico',
+ 'Esperando aprobación':'aprobacion',
+ 'Mantenimiento':'mantenimiento',
+ 'Control de calidad':'calidad',
+ 'Limpieza y pre-entrega':'limpieza',
+ 'Facturación':'facturacion',
+};
 const qcPoints:{group:string;points:string[]}[]=[
  {group:'Preventivo',points:['Nivel y calidad de aceite verificados','Filtros instalados y sin fugas','Presión de neumáticos ajustada','Niveles de líquidos completos']},
  {group:'Correctivo',points:['El síntoma reportado ya no se presenta','Prueba de ruta realizada','Piezas reemplazadas entregadas o registradas']},
@@ -39,7 +49,7 @@ export function Processes(){
   <label className="filter-button"><select aria-label="Prioridad" value={priority} onChange={e=>setPriority(e.target.value)}><option value="">Prioridad: todas</option><option>Alta</option><option>Media</option><option>Normal</option></select></label>
   <label className="filter-button"><select aria-label="Tipo" value={type} onChange={e=>setType(e.target.value)}><option value="">Tipo: todos</option><option>Preventivo</option><option>Correctivo</option></select></label>
   <span className="text-xs text-muted-foreground ml-auto">{list.length} órdenes · arrastra una tarjeta para cambiar su etapa</span></div>
- <div className="kanban">{statuses.map(s=>{const cards=list.filter(o=>o.status===s);return <section className={`kanban-column ${over===s?'drop-target':''}`} key={s} aria-label={s} onDragOver={e=>{e.preventDefault();setOver(s);}} onDragLeave={()=>setOver(null)} onDrop={e=>{e.preventDefault();setOver(null);const o=orders.find(x=>x.id===dragging);if(o)move(o,s);setDragging(null);}}>
+ <div className="kanban">{statuses.map(s=>{const cards=list.filter(o=>o.status===s);return <section className={`kanban-column ${over===s?'drop-target':''}`} data-stage={stageTone[s]} key={s} aria-label={s} onDragOver={e=>{e.preventDefault();setOver(s);}} onDragLeave={()=>setOver(null)} onDrop={e=>{e.preventDefault();setOver(null);const o=orders.find(x=>x.id===dragging);if(o)move(o,s);setDragging(null);}}>
    <h2>{s}<span>{cards.length}</span></h2>{cards.length===0&&<p className="kanban-empty">Sin órdenes en esta etapa</p>}
    {cards.map(o=><article className={`kanban-card ${dragging===o.id?'dragging':''}`} key={o.id} draggable onDragStart={e=>{e.dataTransfer.setData('text/plain',o.id);e.dataTransfer.effectAllowed='move';setDragging(o.id);}} onDragEnd={()=>{setDragging(null);setOver(null);}}>
     <div><button className="kanban-open" onClick={()=>{setSelected(o.id);setTab('Orden');}} aria-label={`Abrir ${o.id}`}><GripVertical size={13}/><strong>{o.id}</strong></button><span className={`priority ${o.priority==='Alta'?'high':''}`}>{o.priority}</span></div>
