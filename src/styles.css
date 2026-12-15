@@ -639,7 +639,7 @@ td { font-size:10px;padding:16px 18px;border-bottom:1px solid var(--border);colo
 .photo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .photo-slot { position:relative;border:1px dashed var(--border);border-radius:9px;background:var(--background);overflow:hidden; }
 .photo-slot.filled { border-style:solid; }
-.photo-slot label { display:flex;flex-direction:column;align-items:center;gap:5px;padding:16px 10px 12px;cursor:pointer;text-align:center;min-height:118px;justify-content:center; }
+.photo-slot .photo-body { display:flex;flex-direction:column;align-items:center;gap:5px;padding:16px 10px 12px;text-align:center;min-height:118px;justify-content:center; }
 .photo-slot label:focus-within { outline:2px solid var(--primary);outline-offset:-2px; }
 .photo-slot img { width:100%;height:90px;object-fit:cover;border-radius:6px; }
 .photo-empty { color:var(--muted-foreground); }
@@ -918,3 +918,16 @@ td { font-size:10px;padding:16px 18px;border-bottom:1px solid var(--border);colo
 .button-outline.danger { color:var(--danger); }
 @media(max-width:720px) { .tech-button{min-height:40px;font-size:11px}.card-actions .icon-button{height:44px;width:44px} }
 .field-label>.chip-row { margin-top:8px; }
+
+/* Subir o tomar foto */
+.photo-source { display:flex;flex-wrap:wrap;gap:6px;justify-content:center; }
+.photo-source>* { cursor:pointer; }
+.photo-slot .photo-source { margin-top:5px; }
+.photo-slot .photo-source>* { font-size:10px;padding:6px 9px;min-height:32px;gap:5px; }
+.company-avatar img { width:100%;height:100%;object-fit:cover;border-radius:inherit; }
+.camera-view video,.camera-view img { display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--ink); }
+.camera-view video[hidden] { display:none; }
+.camera-view p { font-size:11px;color:var(--muted-foreground);margin-top:8px;min-height:16px; }
+.camera-error { display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:32px 20px;border-radius:10px;background:var(--soft-warning);font-size:12px;color:var(--muted-foreground); }
+.camera-error strong { color:var(--foreground);font-size:13px; }
+@media(max-width:720px) { .photo-slot .photo-source>*{min-height:40px;font-size:11px} }

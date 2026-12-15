@@ -40,3 +40,4 @@ use the editor.
 - Put pricing and balance rules as pure functions in data.ts with a test in src/test; screens must not recompute them inline.
 - Edit current vehicle records through saveVehicle while preserving their id; historical orders and documents retain their original snapshots to avoid rewriting service history.
 - Keep technicians and skills in RafiProvider; an order stores its technicians as a list set through assignTechnicians, because the `technician` label must always mirror that list.
+- Every image input uses PhotoSource from kit.tsx (file upload plus live camera capture); never add a bare file input for images, so both options stay available everywhere.

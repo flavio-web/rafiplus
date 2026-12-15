@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {Search,ChevronRight,ChevronLeft,ArrowUpDown,Mic,MicOff,Camera,Trash2,Inbox,Copy,X} from 'lucide-react';
+import {Search,ChevronRight,ChevronLeft,ArrowUpDown,Mic,MicOff,Camera,Trash2,Inbox,Copy,X,Upload,RotateCcw,Check} from 'lucide-react';
 import {QRCodeSVG} from 'qrcode.react';
 import {toast} from 'sonner';
 import {Dialog,DialogContent,DialogTitle} from '@/components/ui/dialog';
@@ -54,10 +54,30 @@ export function VoiceTextarea({label,value,onChange,placeholder,rows=4}:{label:s
  return <div className="voice-field"><label className="field-label">{label}<textarea rows={rows} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label><button type="button" className={`mic-button ${listening?'listening':''}`} aria-pressed={listening} onClick={toggle}>{listening?<MicOff size={16}/>:<Mic size={16}/>}{listening?'Detener dictado':'Dictar por voz'}</button>{listening&&<span className="mic-status" role="status"><i/>Escuchando… habla con normalidad</span>}</div>;
 }
 
+/** Cámara en vivo: toma un cuadro, lo muestra para revisar y lo entrega como archivo de imagen. */
+export function CameraCapture({title,onClose,onUse}:{title:string;onClose:()=>void;onUse:(file:File)=>void}){
+ const video=useRef<HTMLVideoElement>(null);const [state,setState]=useState<'starting'|'live'|'error'>('starting');const [shot,setShot]=useState<{url:string;file:File}|null>(null);
+ useEffect(()=>{let stream:MediaStream|null=null;let cancelled=false;
+  (async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Cámara no disponible');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(cancelled){stream.getTracks().forEach(t=>t.stop());return;}const el=video.current;if(!el)return;el.srcObject=stream;await el.play();setState('live');}catch{if(!cancelled)setState('error');}})();
+  return()=>{cancelled=true;stream?.getTracks().forEach(t=>t.stop());};},[]);
+ useEffect(()=>()=>{if(shot)URL.revokeObjectURL(shot.url);},[shot]);
+ const capture=()=>{const el=video.current;if(!el||!el.videoWidth)return;const c=document.createElement('canvas');c.width=el.videoWidth;c.height=el.videoHeight;c.getContext('2d')?.drawImage(el,0,0);c.toBlob(blob=>{if(!blob)return;const file=new File([blob],`foto-${Date.now()}.jpg`,{type:'image/jpeg'});setShot({url:URL.createObjectURL(file),file});},'image/jpeg',0.9);};
+ return <Modal open onClose={onClose} title={title}><div className="camera-view">
+  <video ref={video} muted playsInline aria-label="Vista de la cámara" hidden={!!shot||state==='error'}/>
+  {shot&&<img src={shot.url} alt="Foto tomada"/>}
+  {state==='error'&&<div className="camera-error" role="alert"><Camera size={24}/><strong>No pudimos usar la cámara</strong><span>Revisa el permiso de cámara del navegador o usa «Subir» para elegir una foto del dispositivo.</span></div>}
+  <p role="status">{shot?'Revisa la foto. Si quedó bien, úsala.':state==='live'?'Encuadra y toma la foto.':state==='starting'?'Activando la cámara…':''}</p></div>
+  <div className="flex justify-end gap-2 flex-wrap">{shot?<><button type="button" className="button-outline" onClick={()=>setShot(null)}><RotateCcw size={15}/>Repetir</button><button type="button" className="button-primary" onClick={()=>{onUse(shot.file);onClose();}}><Check size={15}/>Usar esta foto</button></>:<><button type="button" className="button-outline" onClick={onClose}>Cancelar</button><button type="button" className="button-primary" disabled={state!=='live'} onClick={capture}><Camera size={15}/>Capturar</button></>}</div></Modal>;
+}
+/** Las dos formas de cargar una imagen en cualquier módulo: elegir un archivo o tomarla con la cámara. */
+export function PhotoSource({label,onPick,uploadText='Subir',cameraText='Tomar foto'}:{label:string;onPick:(file:File)=>void;uploadText?:string;cameraText?:string}){
+ const [camera,setCamera]=useState(false);
+ return <div className="photo-source"><label className="button-outline"><Upload size={14}/>{uploadText}<input className="sr-only" type="file" accept="image/*" aria-label={`Subir foto: ${label}`} onChange={e=>{const f=e.target.files?.[0];if(f)onPick(f);e.target.value='';}}/></label><button type="button" className="button-outline" aria-label={`Tomar foto: ${label}`} onClick={()=>setCamera(true)}><Camera size={14}/>{cameraText}</button>{camera&&<CameraCapture title={`Tomar foto: ${label}`} onClose={()=>setCamera(false)} onUse={onPick}/>}</div>;
+}
 export function PhotoSlot({label,onChange}:{label:string;onChange?:(has:boolean)=>void}){
  const [url,setUrl]=useState<string|null>(null);const [note,setNote]=useState('');
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url);},[url]);
- return <div className={`photo-slot ${url?'filled':''}`}><label>{url?<img src={url} alt={`Foto: ${label}`}/>:<span className="photo-empty"><Camera size={22}/></span>}<input className="sr-only" type="file" accept="image/*" capture="environment" aria-label={`Tomar o subir foto: ${label}`} onChange={e=>{const f=e.target.files?.[0];if(f){setUrl(URL.createObjectURL(f));onChange?.(true);}}}/><strong>{label}</strong><small>{url?'Toca para cambiar':'Toca para tomar o subir'}</small></label>{url&&<><input aria-label={`Anotación de ${label}`} placeholder="Anotación…" value={note} onChange={e=>setNote(e.target.value)}/><button type="button" className="photo-remove" aria-label={`Quitar foto de ${label}`} onClick={()=>{setUrl(null);setNote('');onChange?.(false);}}><Trash2 size={14}/></button></>}</div>;
+ return <div className={`photo-slot ${url?'filled':''}`}><div className="photo-body">{url?<img src={url} alt={`Foto: ${label}`}/>:<span className="photo-empty"><Camera size={22}/></span>}<strong>{label}</strong><PhotoSource label={label} cameraText="Tomar" onPick={f=>{setUrl(URL.createObjectURL(f));onChange?.(true);}}/></div>{url&&<><input aria-label={`Anotación de ${label}`} placeholder="Anotación…" value={note} onChange={e=>setNote(e.target.value)}/><button type="button" className="photo-remove" aria-label={`Quitar foto de ${label}`} onClick={()=>{setUrl(null);setNote('');onChange?.(false);}}><Trash2 size={14}/></button></>}</div>;
 }
 
 export function SignaturePad({onChange}:{onChange:(signed:boolean)=>void}){
