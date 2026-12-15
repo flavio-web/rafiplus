@@ -897,3 +897,24 @@ td { font-size:10px;padding:16px 18px;border-bottom:1px solid var(--border);colo
  .doc{padding:14px}.doc-parties{grid-template-columns:1fr 1fr}
 }
 @media print { body *{visibility:hidden!important}.print-area,.print-area *{visibility:visible!important}.print-area{position:fixed;inset:0;border:0;padding:24px;overflow:visible}.no-print{display:none!important} }
+
+/* Técnicos múltiples y habilidades */
+.tech-button { display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:26px;border-radius:6px;padding:2px 4px 2px 0;font-size:9px;color:var(--muted-foreground);text-align:left; }
+.tech-button:hover { background:var(--muted);color:var(--foreground); }
+.avatar-stack { display:flex;flex-shrink:0; }
+.avatar-stack .avatar+.avatar { margin-left:-5px;box-shadow:0 0 0 2px var(--card); }
+.tech-names { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.pick-list { border:1px solid var(--border);border-radius:10px;max-height:46vh;overflow-y:auto; }
+.pick-list>li+li { border-top:1px solid var(--border); }
+.pick-list label { display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;min-height:48px; }
+.pick-list label:hover { background:var(--muted); }
+.pick-list input { accent-color:var(--primary);height:17px;width:17px;flex-shrink:0; }
+.card-actions { display:flex;align-items:flex-start;justify-content:space-between;gap:8px; }
+.card-actions>div { display:flex;gap:2px; }
+.person-found { display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;background:var(--soft-primary);color:var(--primary);font-size:12px; }
+.person-found.warn { flex-direction:column;gap:2px;background:var(--soft-warning);color:var(--foreground); }
+.person-found strong { display:block;color:var(--foreground);font-size:13px; }
+.person-found span { color:var(--muted-foreground); }
+.button-outline.danger { color:var(--danger); }
+@media(max-width:720px) { .tech-button{min-height:40px;font-size:11px}.card-actions .icon-button{height:44px;width:44px} }
+.field-label>.chip-row { margin-top:8px; }

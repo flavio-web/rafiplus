@@ -3,7 +3,7 @@ import {Link} from '@tanstack/react-router';
 import {Plus,Car,ClipboardList,Search,CheckCircle2,AlertTriangle,Printer,MessageCircle,Sparkles,Lightbulb,Fuel,UserCheck,ArrowRight} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,PlateBadge,StatusBadge} from './shared';
-import {maintenanceRules,symptomHints,technicianNames,number,type WorkOrder,type Vehicle,type Customer} from './data';
+import {maintenanceRules,symptomHints,assignTechnicians,number,type WorkOrder,type Vehicle,type Customer} from './data';
 import {useRafi} from './context';
 import {VoiceTextarea,PhotoSlot,SignaturePad,QRCodeCard,Modal,Timeline,printPage} from './kit';
 
@@ -55,7 +55,7 @@ export function Reception({appointment}:{appointment?:string}){
  const [notOwner,setNotOwner]=useState(false);const [bearer,setBearer]=useState({name:'',phone:'',canApprove:false});
  const [report,setReport]=useState(a?.description??'');const [serviceType,setServiceType]=useState('Preventivo');const [corrective,setCorrective]=useState({symptom:'',condition:'',previous:''});const [requested,setRequested]=useState<string[]>([]);
  const [recs,setRecs]=useState<string[]>([]);const [photos,setPhotos]=useState<string[]>([]);const [damage,setDamage]=useState<string[]>([]);const [fuel,setFuel]=useState(4);
- const [priority,setPriority]=useState('Normal');const [hours,setHours]=useState('2');const [technician,setTechnician]=useState('');
+ const [priority,setPriority]=useState('Normal');const [hours,setHours]=useState('2');const [techs,setTechs]=useState<string[]>([]);const rafiTeam=useRafi();const team=rafiTeam.technicians.filter(t=>t.companies.includes(rafiTeam.company.id)&&t.status==='Activo');
  const [signed,setSigned]=useState(false);const [consent,setConsent]=useState(false);const [terms,setTerms]=useState(false);const [done,setDone]=useState<{id:string;link:string}|null>(null);
 
  const cleanPlate=plate.toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -78,7 +78,7 @@ export function Reception({appointment}:{appointment?:string}){
   if(!vehicle||!customer)return;
   const next=Math.max(...orders.map(o=>Number(o.id.slice(3))))+1;const id=`OT-${String(next).padStart(4,'0')}`;
   const current:Vehicle={...vehicle,km:kmValue,owner:vehicle.owner||customer.name};saveVehicle(current);
-  const order:WorkOrder={id,companyId:company.id,vehicle:current,status:'Recepcionado',technician:technician||'Sin asignar',priority,service:serviceType==='Correctivo'?'Diagnóstico general':'Mantenimiento preventivo',type:serviceType==='Garantía'?'Correctivo':serviceType,minutes:0,alerts:[],date:'14/12/2026',total:0};
+  const order:WorkOrder={id,companyId:company.id,vehicle:current,status:'Recepcionado',...assignTechnicians(techs),priority,service:serviceType==='Correctivo'?'Diagnóstico general':'Mantenimiento preventivo',type:serviceType==='Garantía'?'Correctivo':serviceType,minutes:0,alerts:[],date:'14/12/2026',total:0};
   addOrder(order);setDone({id,link:`${window.location.origin}/seguimiento/demo`});
  };
 
@@ -123,7 +123,7 @@ export function Reception({appointment}:{appointment?:string}){
   </section>
 
   <section className="panel form-section"><h2><b>6</b>Prioridad y tiempo estimado</h2>
-   <div className="form-grid three"><fieldset className="segmented"><legend>Prioridad</legend>{['Normal','Media','Alta'].map(p=><button type="button" key={p} aria-pressed={priority===p} className={priority===p?'active':''} onClick={()=>setPriority(p)}>{p}</button>)}</fieldset><label className="field-label">Tiempo estimado (horas)<input type="number" min={0} step={0.5} value={hours} onChange={e=>setHours(e.target.value)}/></label><label className="field-label">Técnico (opcional)<select value={technician} onChange={e=>setTechnician(e.target.value)}><option value="">Asignar después</option>{technicianNames.map(t=><option key={t}>{t}</option>)}</select></label></div>
+   <div className="form-grid three"><fieldset className="segmented"><legend>Prioridad</legend>{['Normal','Media','Alta'].map(p=><button type="button" key={p} aria-pressed={priority===p} className={priority===p?'active':''} onClick={()=>setPriority(p)}>{p}</button>)}</fieldset><label className="field-label">Tiempo estimado (horas)<input type="number" min={0} step={0.5} value={hours} onChange={e=>setHours(e.target.value)}/></label><div className="field-label" role="group" aria-label="Técnicos (opcional)">Técnicos (opcional): puedes elegir varios<div className="chip-row">{team.map(t=><button type="button" key={t.id} aria-pressed={techs.includes(t.name)} className={`chip-toggle ${techs.includes(t.name)?'active':''}`} onClick={()=>setTechs(prev=>prev.includes(t.name)?prev.filter(x=>x!==t.name):[...prev,t.name])}>{t.name}</button>)}{team.length===0&&<small>Aún no hay técnicos activos en esta empresa.</small>}</div></div></div>
   </section>
 
   <section className="panel form-section"><h2><b>7</b>Firma del cliente</h2>

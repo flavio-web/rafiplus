@@ -1,7 +1,7 @@
 export interface Company { id: string; name: string; branch: string; city: string; initials: string; parentId: string | null; ruc: string; legalName: string; address: string; phone: string; email: string; hours: string; distance: string }
 export interface Vehicle { id: string; plate: string; brand: string; model: string; year: number; km: number; owner: string; color: string; fuel: string; engine: string; vin: string; kind: string }
 export interface Customer { id: string; name: string; idNumber: string; phone: string; email: string; city: string; address: string; balance: number }
-export interface WorkOrder { id: string; companyId: string; vehicle: Vehicle; status: string; technician: string; priority: string; service: string; type: string; minutes: number; alerts: string[]; date: string; total: number }
+export interface WorkOrder { id: string; companyId: string; vehicle: Vehicle; status: string; technician: string; technicians: string[]; priority: string; service: string; type: string; minutes: number; alerts: string[]; date: string; total: number }
 export interface Appointment { id: string; companyId: string; date: string; time: string; customer: string; plate: string; vehicle: string; service: string; status: string; code: string; origin: string; description: string; oversold: boolean }
 export interface QuoteItem { type: 'MO' | 'RP' | 'Terceros'; description: string; qty: number; cost: number; margin: number }
 export interface Quote { id: string; companyId: string; orderId: string; customer: string; plate: string; vehicle: string; status: string; date: string; validDays: number; items: QuoteItem[]; decidedAt?: string }
@@ -10,7 +10,9 @@ export interface StockMovement { id: string; companyId: string; date: string; it
 export interface Invoice { id: string; companyId: string; number: string; orderId: string; customer: string; idNumber: string; date: string; total: number; status: string; accessKey: string; authorization: string; payment: string; retention: number; paid: number }
 export interface Advance { id: string; companyId: string; customer: string; date: string; amount: number; method: string; applied: boolean }
 export interface PartRequest { id: string; companyId: string; orderId: string; plate: string; part: string; qty: number; supplier: string; eta: string; status: string }
-export interface Technician { name: string; initials: string; specialty: string; specialties: string[]; companies: string[]; status: string; load: number; hours: number; goal: number; closed: number; phone: string }
+export interface Technician { id: string; idNumber: string; email: string; name: string; initials: string; specialty: string; specialties: string[]; companies: string[]; status: string; load: number; hours: number; goal: number; closed: number; phone: string }
+export interface Skill { id: string; name: string; description: string }
+export interface RegisteredPerson { idNumber: string; name: string; phone: string; email: string; source: string }
 export interface AppUser { id: string; name: string; email: string; role: string; companies: string[]; status: string; lastAccess: string }
 
 export const TODAY = '2026-12-14';
@@ -31,9 +33,36 @@ export const vehicles: Vehicle[] = [
 ];
 export const customers: Customer[] = vehicles.map((x,i)=>({ id:`c${i+1}`, name:x.owner, idNumber:['1712345678','1709876543','1803456789','0912345678','1723456780','0104567891'][i]!, phone:`099${3245680+i*1371}`, email:i===3?'':`${x.owner.split(' ')[0]!.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}@correo.example`, city:['Quito','Quito','Ambato','Guayaquil','Quito','Cuenca'][i]!, address:['Av. Eloy Alfaro N45-12','Calle Bosmediano E12-40','Av. Cevallos 08-22','Urdesa Central, Calle 4ta','La Carolina, Av. Amazonas N34','Av. Solano 3-45'][i]!, balance:i===0?120:i===3?86.5:0 }));
 export const statuses = ['Agendado','Recepcionado','Diagnóstico','Esperando aprobación','Mantenimiento','Control de calidad','Limpieza y pre-entrega','Facturación'];
-export const technicianNames = ['Andrés Pérez','Miguel Salazar','Luis Cárdenas'];
+export const skills: Skill[] = [
+ {id:'s1',name:'Mecánica general',description:'Mantenimientos, motor y transmisión.'},
+ {id:'s2',name:'Diagnóstico electrónico',description:'Escáner, sensores y testigos del tablero.'},
+ {id:'s3',name:'Lubricación',description:'Cambios de aceite, filtros y fluidos.'},
+ {id:'s4',name:'Frenos',description:'Pastillas, discos, tambores y líquido.'},
+ {id:'s5',name:'Suspensión y dirección',description:'Amortiguadores, rótulas, alineación y balanceo.'},
+ {id:'s6',name:'Aire acondicionado',description:'Carga de gas, fugas y compresores.'},
+ {id:'s7',name:'Inyección diésel',description:'Bombas, inyectores y turbos.'},
+ {id:'s8',name:'Electricidad',description:'Baterías, alternadores y cableado.'},
+];
+export const technicians: Technician[] = [
+ {id:'t1',idNumber:'1715566778',email:'andres@motorpro.example',name:'Andrés Pérez',initials:'AP',specialty:'Mecánica general',specialties:['Mecánica general','Frenos','Suspensión y dirección'],companies:['motor','sur'],status:'Activo',load:4,hours:124,goal:160,closed:18,phone:'0987654321'},
+ {id:'t2',idNumber:'1718899001',email:'miguel@motorpro.example',name:'Miguel Salazar',initials:'MS',specialty:'Diagnóstico electrónico',specialties:['Diagnóstico electrónico','Electricidad','Aire acondicionado'],companies:['motor','auto'],status:'Activo',load:3,hours:112,goal:160,closed:15,phone:'0991122334'},
+ {id:'t3',idNumber:'1721122334',email:'luis@motorpro.example',name:'Luis Cárdenas',initials:'LC',specialty:'Lubricación y frenos',specialties:['Lubricación','Frenos'],companies:['motor'],status:'Activo',load:5,hours:136,goal:160,closed:22,phone:'0984455667'},
+ {id:'t4',idNumber:'0915566778',email:'patricio@autopacifico.example',name:'Patricio Guamán',initials:'PG',specialty:'Inyección diésel',specialties:['Inyección diésel','Mecánica general'],companies:['sur','auto'],status:'De permiso',load:0,hours:88,goal:160,closed:9,phone:'0979988776'},
+];
+/** Personas con cuenta en RafiPlus que todavía no son técnicos ni clientes de un taller (datos de demostración). */
+export const registeredPeople: Omit<RegisteredPerson,'source'>[] = [
+ {idNumber:'1716677889',name:'Diego Tipán',phone:'0993344556',email:'diego@correo.example'},
+ {idNumber:'0923344556',name:'Jorge Villacís',phone:'0981234987',email:'jorge@correo.example'},
+];
+/** Una orden puede tener varios técnicos: sin repetidos, y la etiqueta `technician` siempre refleja la lista. */
+export function assignTechnicians(names:string[]):Pick<WorkOrder,'technician'|'technicians'> { const technicians=[...new Set(names.map(n=>n.trim()).filter(Boolean))]; return {technicians,technician:technicians.length?technicians.join(', '):'Sin asignar'}; }
+/** Busca por cédula a alguien ya registrado en la app: primero técnicos, luego clientes y cuentas. */
+export function findRegisteredPerson(idNumber:string,team:Technician[],clients:Customer[]):RegisteredPerson|undefined { const id=idNumber.trim(); if(!id)return undefined; const t=team.find(x=>x.idNumber===id); if(t)return {idNumber:id,name:t.name,phone:t.phone,email:t.email,source:'Técnico'}; const c=clients.find(x=>x.idNumber===id); if(c)return {idNumber:id,name:c.name,phone:c.phone,email:c.email,source:'Cliente'}; const u=registeredPeople.find(x=>x.idNumber===id); return u?{...u,source:'Usuario de RafiPlus'}:undefined; }
+const plain=(text:string)=>text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+export function skillError(name:string,list:Skill[],currentId?:string) { if(!name.trim())return 'Escribe el nombre de la habilidad.'; if(list.some(x=>x.id!==currentId&&plain(x.name)===plain(name)))return 'Ya existe una habilidad con ese nombre.'; return ''; }
+const seedTechs=(i:number)=>{ const pool=technicians.filter(t=>t.companies.includes(companies[Math.floor(i/25)]?.id ?? 'motor')).map(t=>t.name); const first=pool[i%pool.length]; const second=pool[(i+1)%pool.length]; return assignTechnicians([...(first?[first]:[]),...(i%4===2&&second?[second]:[])]); };
 const alertsFor = (i:number,status:string):string[] => [...(status==='Esperando aprobación'?['Proforma por responder']:[]),...(i%7===4?['Repuestos por llegar']:[])];
-export const orders: WorkOrder[] = Array.from({length:75},(_,i)=>{ const status=i===0?'Mantenimiento':statuses[i%8]!; return {id:`OT-${String(1042+i).padStart(4,'0')}`,companyId:companies[Math.floor(i/25)]?.id ?? 'motor', vehicle:vehicles[i%vehicles.length]!,status,technician:technicianNames[i%3]!,priority:i%5===0?'Alta':i%4===1?'Media':'Normal',service:i%2===0?'Mantenimiento preventivo':'Diagnóstico general',type:i%2===0?'Preventivo':'Correctivo',minutes:35+(i*37)%260,alerts:alertsFor(i,status),date:`${String(14-(i%12)).padStart(2,'0')}/12/2026`,total:85+(i%8)*34.5}; });
+export const orders: WorkOrder[] = Array.from({length:75},(_,i)=>{ const status=i===0?'Mantenimiento':statuses[i%8]!; return {id:`OT-${String(1042+i).padStart(4,'0')}`,companyId:companies[Math.floor(i/25)]?.id ?? 'motor', vehicle:vehicles[i%vehicles.length]!,status,...seedTechs(i),priority:i%5===0?'Alta':i%4===1?'Media':'Normal',service:i%2===0?'Mantenimiento preventivo':'Diagnóstico general',type:i%2===0?'Preventivo':'Correctivo',minutes:35+(i*37)%260,alerts:alertsFor(i,status),date:`${String(14-(i%12)).padStart(2,'0')}/12/2026`,total:85+(i%8)*34.5}; });
 const services = ['Cambio de aceite','Mantenimiento 60.000 km','Revisión de frenos','Diagnóstico general','Alineación y balanceo'];
 const dayOf = (offset:number) => `2026-12-${String(14+offset).padStart(2,'0')}`;
 export const appointments: Appointment[] = companies.flatMap((c,ci)=>[
@@ -51,13 +80,6 @@ export function shortDate(iso:string) { const [y,m,d]=iso.split('-'); return `${
 export function unitPrice(item:Pick<QuoteItem,'cost'|'margin'>) { return item.margin>=100?item.cost:item.cost/(1-item.margin/100); }
 export function quoteTotals(items:QuoteItem[], iva:number=IVA) { const subtotal=items.reduce((s,i)=>s+unitPrice(i)*i.qty,0); const tax=subtotal*iva/100; return {subtotal,tax,total:subtotal+tax}; }
 
-export const specialties = ['Mecánica general','Diagnóstico electrónico','Lubricación','Frenos','Suspensión y dirección','Aire acondicionado','Inyección diésel','Electricidad'];
-export const technicians: Technician[] = [
- {name:'Andrés Pérez',initials:'AP',specialty:'Mecánica general',specialties:['Mecánica general','Frenos','Suspensión y dirección'],companies:['motor','sur'],status:'Activo',load:4,hours:124,goal:160,closed:18,phone:'0987654321'},
- {name:'Miguel Salazar',initials:'MS',specialty:'Diagnóstico electrónico',specialties:['Diagnóstico electrónico','Electricidad','Aire acondicionado'],companies:['motor','auto'],status:'Activo',load:3,hours:112,goal:160,closed:15,phone:'0991122334'},
- {name:'Luis Cárdenas',initials:'LC',specialty:'Lubricación y frenos',specialties:['Lubricación','Frenos'],companies:['motor'],status:'Activo',load:5,hours:136,goal:160,closed:22,phone:'0984455667'},
- {name:'Patricio Guamán',initials:'PG',specialty:'Inyección diésel',specialties:['Inyección diésel','Mecánica general'],companies:['sur','auto'],status:'De permiso',load:0,hours:88,goal:160,closed:9,phone:'0979988776'},
-];
 export const appUsers: AppUser[] = [
  {id:'u1',name:'Flavio Román',email:'flavio@motorpro.example',role:'Propietario',companies:['motor','sur','auto'],status:'Activo',lastAccess:'14/12/2026 08:02'},
  {id:'u2',name:'Gabriela Mena',email:'gabriela@motorpro.example',role:'Administrador',companies:['motor','sur'],status:'Activo',lastAccess:'14/12/2026 07:48'},

@@ -39,3 +39,4 @@ use the editor.
 - One file per module area in `src/components/rafiplus/` (reception, kanban, quotes, inventory, people, agenda, billing, settings, portal) with shared widgets in `kit.tsx`; route files only mount them, so screens stay independent of the router.
 - Put pricing and balance rules as pure functions in data.ts with a test in src/test; screens must not recompute them inline.
 - Edit current vehicle records through saveVehicle while preserving their id; historical orders and documents retain their original snapshots to avoid rewriting service history.
+- Keep technicians and skills in RafiProvider; an order stores its technicians as a list set through assignTechnicians, because the `technician` label must always mirror that list.

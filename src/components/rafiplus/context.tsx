@@ -1,6 +1,6 @@
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
 import {toast} from 'sonner';
-import {companies,appointments as seedAppointments,orders as seedOrders,quotes as seedQuotes,vehicles as seedVehicles,customers as seedCustomers,inventoryItems as seedItems,stockMovements as seedMovements,invoices as seedInvoices,type Company,type Vehicle,type Customer,type Appointment,type WorkOrder,type Quote,type InventoryItem,type StockMovement,type Invoice} from './data';
+import {companies,appointments as seedAppointments,orders as seedOrders,quotes as seedQuotes,vehicles as seedVehicles,customers as seedCustomers,inventoryItems as seedItems,technicians as seedTechnicians,skills as seedSkills,stockMovements as seedMovements,invoices as seedInvoices,type Company,type Vehicle,type Customer,type Appointment,type WorkOrder,type Quote,type InventoryItem,type StockMovement,type Invoice,type Technician,type Skill} from './data';
 type Theme = 'light'|'dark'|'system';
 interface AppState {
  company:Company;setCompany:(id:string)=>void;theme:Theme;setTheme:(theme:Theme)=>void;checkedIn:string[];checkIn:(id:string)=>void;ready:boolean;
@@ -11,13 +11,15 @@ interface AppState {
  items:InventoryItem[];saveItem:(item:InventoryItem)=>void;
  movements:StockMovement[];addMovement:(movement:StockMovement)=>void;
  vehicles:Vehicle[];saveVehicle:(vehicle:Vehicle)=>void;customers:Customer[];addCustomer:(customer:Customer)=>void;
+ /** Equipo y habilidades: al renombrar o eliminar una habilidad se actualiza en cada técnico. */
+ technicians:Technician[];saveTechnician:(technician:Technician)=>void;skills:Skill[];saveSkill:(skill:Skill)=>void;removeSkill:(id:string)=>void;
  invoices:Invoice[];updateInvoice:(id:string,patch:Partial<Invoice>)=>void;addInvoice:(invoice:Invoice)=>void;
 }
 const Context=createContext<AppState|null>(null);
 function patchById<T extends {id:string}>(list:T[],id:string,patch:Partial<T>){return list.map(x=>x.id===id?{...x,...patch}:x);}
 export function RafiProvider({children}:{children:ReactNode}) {
  const [company,setActive]=useState(companies[0]!); const [theme,setThemeState]=useState<Theme>('light'); const [ready,setReady]=useState(false); const [checkedIn,setCheckedIn]=useState<string[]>([]);
- const [orders,setOrders]=useState(seedOrders); const [quotes,setQuotes]=useState(seedQuotes); const [appts,setAppts]=useState(seedAppointments); const [items,setItems]=useState(seedItems); const [movements,setMovements]=useState(seedMovements); const [invoices,setInvoices]=useState(seedInvoices); const [vehicles,setVehicles]=useState(seedVehicles); const [customers,setCustomers]=useState(seedCustomers);
+ const [orders,setOrders]=useState(seedOrders); const [quotes,setQuotes]=useState(seedQuotes); const [appts,setAppts]=useState(seedAppointments); const [items,setItems]=useState(seedItems); const [movements,setMovements]=useState(seedMovements); const [invoices,setInvoices]=useState(seedInvoices); const [vehicles,setVehicles]=useState(seedVehicles); const [customers,setCustomers]=useState(seedCustomers); const [technicians,setTechnicians]=useState(seedTechnicians); const [skills,setSkills]=useState(seedSkills);
  useEffect(()=>{ const saved=localStorage.getItem('rafiplus-theme'); if(saved==='dark'||saved==='light'||saved==='system')setThemeState(saved);setReady(true);},[]);
  useEffect(()=>{if(!ready)return;const media=window.matchMedia('(prefers-color-scheme: dark)');const apply=()=>document.documentElement.classList.toggle('dark',theme==='dark'||(theme==='system'&&media.matches));apply();media.addEventListener('change',apply);localStorage.setItem('rafiplus-theme',theme);return()=>media.removeEventListener('change',apply);},[theme,ready]);
  const setCompany=(id:string)=>{const next=companies.find(c=>c.id===id);if(next){setActive(next);toast.success(`Ahora estás en ${next.name} – ${next.branch}`);}};
@@ -29,6 +31,9 @@ export function RafiProvider({children}:{children:ReactNode}) {
   items,saveItem:item=>setItems(prev=>prev.some(i=>i.id===item.id)?patchById(prev,item.id,item):[item,...prev]),
   movements,addMovement:movement=>setMovements(prev=>[movement,...prev]),
   vehicles,saveVehicle:vehicle=>setVehicles(prev=>prev.some(x=>x.id===vehicle.id)?patchById(prev,vehicle.id,vehicle):[vehicle,...prev]),customers,addCustomer:customer=>setCustomers(prev=>[customer,...prev]),
+  technicians,saveTechnician:t=>setTechnicians(prev=>prev.some(x=>x.id===t.id)?patchById(prev,t.id,t):[...prev,t]),
+  skills,saveSkill:skill=>{const old=skills.find(x=>x.id===skill.id);if(old&&old.name!==skill.name)setTechnicians(prev=>prev.map(t=>({...t,specialties:t.specialties.map(x=>x===old.name?skill.name:x)})));setSkills(prev=>old?patchById(prev,skill.id,skill):[...prev,skill]);},
+  removeSkill:id=>{const old=skills.find(x=>x.id===id);if(!old)return;setTechnicians(prev=>prev.map(t=>({...t,specialties:t.specialties.filter(x=>x!==old.name)})));setSkills(prev=>prev.filter(x=>x.id!==id));},
   invoices,updateInvoice:(id,patch)=>setInvoices(prev=>patchById(prev,id,patch)),addInvoice:invoice=>setInvoices(prev=>[invoice,...prev]),
  };
  return <Context.Provider value={value}>{children}</Context.Provider>;
