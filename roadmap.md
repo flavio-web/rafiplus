@@ -1,13 +1,13 @@
 # RafiPlus — módulos
 - [x] Sistema visual, layouts, selector multiempresa y dashboard.
-- [ ] Componentes reutilizables (tabla con filtros, dictado, fotos, firma, QR).
-- [ ] Recepción completa (wizard de 7 pasos).
-- [ ] Tablero de procesos con arrastre, panel de orden y control de calidad.
-- [ ] Cotizaciones, aprobaciones y solicitudes de repuestos.
-- [ ] Inventario: ítems, grupos, stock, kardex y bodega.
-- [ ] Clientes, vehículos e histórico.
-- [ ] Técnicos, especialidades y usuarios.
-- [ ] Agenda con calendario y check-in.
-- [ ] Facturación, cobros y anticipos.
-- [ ] Configuración completa de la empresa.
-- [ ] Portal del cliente, seguimiento público y registro con OTP.
+- [x] Componentes reutilizables (tabla con filtros, dictado, fotos, firma, QR).
+- [x] Recepción completa (wizard de 7 pasos).
+- [x] Tablero de procesos con arrastre, panel de orden y control de calidad.
+- [x] Cotizaciones, aprobaciones y solicitudes de repuestos.
+- [x] Inventario: ítems, grupos, stock, kardex y bodega.
+- [x] Clientes, vehículos e histórico.
+- [x] Técnicos, especialidades y usuarios.
+- [x] Agenda con calendario y check-in.
+- [x] Facturación, cobros y anticipos.
+- [x] Configuración completa de la empresa.
+- [x] Portal del cliente, seguimiento público y registro con OTP.
