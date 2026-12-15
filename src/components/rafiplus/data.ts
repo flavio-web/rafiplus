@@ -134,3 +134,14 @@ export function invoiceBalance(i:Pick<Invoice,'total'|'retention'|'paid'|'status
 export const SLOT_CAPACITY = 2;
 export function slotsTaken(list:Pick<Appointment,'companyId'|'date'|'time'|'status'>[], companyId:string, date:string, time:string) { return list.filter(a=>a.companyId===companyId&&a.date===date&&a.time===time&&!['Cancelada','No asistió'].includes(a.status)).length; }
 export function companyBranches(companyId:string) { const root=companies.find(c=>c.id===companyId)?.parentId ?? companyId; return companies.filter(c=>c.id===root||c.parentId===root); }
+
+/** Correcciones de la ficha: la placa sigue siendo única y los valores numéricos deben ser válidos. */
+export function vehicleEditError(vehicle:Vehicle,list:Vehicle[]):string {
+ const plate=vehicle.plate.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!/^[A-Z]{3}\d{3,4}$/.test(plate))return 'Escribe la placa con 3 letras y 3 o 4 números, por ejemplo PBX5678.';
+ if(list.some(v=>v.id!==vehicle.id&&v.plate.toUpperCase().replace(/[^A-Z0-9]/g,'')===plate))return 'Ya existe otro vehículo con esa placa.';
+ if(!vehicle.brand.trim()||!vehicle.model.trim())return 'Completa la marca y el modelo.';
+ if(!Number.isInteger(vehicle.year)||vehicle.year<1950||vehicle.year>2027)return 'Escribe un año válido entre 1950 y 2027.';
+ if(!Number.isInteger(vehicle.km)||vehicle.km<0)return 'Escribe un kilometraje válido, igual o mayor a cero.';
+ return '';
+}

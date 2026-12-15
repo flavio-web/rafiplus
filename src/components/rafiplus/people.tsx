@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {Link} from '@tanstack/react-router';
-import {Plus,UserPlus,Check,Minus,Share2,Wrench,Phone} from 'lucide-react';
+import {Plus,UserPlus,Check,Minus,Share2,Wrench,Phone,Pencil} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,PlateBadge,StatusBadge} from './shared';
-import {companies,technicians,specialties as seedSpecialties,appUsers,roles,permissions,currency,number,initials,maintenanceRules,type Customer,type Vehicle,type WorkOrder,type Technician,type AppUser} from './data';
+import {companies,technicians,specialties as seedSpecialties,appUsers,roles,permissions,currency,number,initials,maintenanceRules,vehicleEditError,type Customer,type Vehicle,type WorkOrder,type Technician,type AppUser} from './data';
 import {useRafi} from './context';
 import {DataTable,Drawer,Modal,Info,Chip,Timeline,TabBar,EmptyState,copyText,type Column} from './kit';
 
@@ -22,18 +22,36 @@ export function Clients(){
 }
 
 export function Vehicles(){
- const {orders,company,vehicles}=useRafi();const [open,setOpen]=useState<string|null>(null);const [shares,setShares]=useState<Record<string,string>>({});const x=vehicles.find(v=>v.id===open);
+ const {orders,company,vehicles,customers,saveVehicle}=useRafi();const [editing,setEditing]=useState(false);const [open,setOpen]=useState<string|null>(null);const [shares,setShares]=useState<Record<string,string>>({});const x=vehicles.find(v=>v.id===open);
  const state=(r:Vehicle)=>r.km%3===0?'Vencido':r.km%2===0?'Próximo':'Al día';
  const columns:Column<Vehicle>[]=[{header:'PLACA',cell:r=><PlateBadge plate={r.plate}/>,sort:r=>r.plate},{header:'VEHÍCULO',cell:r=><div className="cell-stack"><strong>{r.brand} {r.model}</strong><small>{r.year} · {r.color} · {r.fuel}</small></div>,sort:r=>`${r.brand} ${r.model}`},{header:'PROPIETARIO',cell:r=>r.owner,sort:r=>r.owner},{header:'KILOMETRAJE',cell:r=>`${number(r.km)} km`,sort:r=>r.km,align:'right'},{header:'MANTENIMIENTO',cell:r=><StatusBadge status={state(r)}/>}];
  return <><PageHeading title="Vehículos" description="Cada vehículo tiene una historia. Encuentra todos sus detalles aquí."/>
-  <DataTable rows={vehicles} columns={columns} rowKey={r=>r.id} rowLabel={r=>r.plate} searchText={r=>`${r.plate} ${r.brand} ${r.model} ${r.owner}`} filters={[{label:'Marca',get:r=>r.brand},{label:'Mantenimiento',get:state}]} onRow={r=>setOpen(r.id)} searchPlaceholder="Buscar placa, marca o propietario…"/>
-  <Drawer open={!!x} onClose={()=>setOpen(null)} title={x?`${x.brand} ${x.model} · ${x.year}`:''}>{x&&<div className="space-y-5"><PlateBadge plate={x.plate}/>
+  <DataTable rows={vehicles} columns={columns} rowKey={r=>r.id} rowLabel={r=>r.plate} searchText={r=>`${r.plate} ${r.brand} ${r.model} ${r.owner}`} filters={[{label:'Marca',get:r=>r.brand},{label:'Mantenimiento',get:state}]} onRow={r=>{setOpen(r.id);setEditing(false);}} searchPlaceholder="Buscar placa, marca o propietario…"/>
+  <Drawer open={!!x} onClose={()=>{setOpen(null);setEditing(false);}} title={editing?'Editar vehículo':x?`${x.brand} ${x.model} · ${x.year}`:''}>{x&&(editing?<VehicleEditor key={x.id} vehicle={x} vehicles={vehicles} customers={customers} onCancel={()=>setEditing(false)} onSave={v=>{saveVehicle(v);setEditing(false);toast.success('Datos del vehículo actualizados en esta demostración.');}}/>:<div className="space-y-5"><div className="flex items-center justify-between gap-3"><PlateBadge plate={x.plate}/><button type="button" className="button-primary" onClick={()=>setEditing(true)}><Pencil size={15}/>Editar vehículo</button></div>
    <div className="info-grid"><Info label="Propietario actual">{x.owner}</Info><Info label="Kilometraje">{number(x.km)} km</Info><Info label="Color">{x.color}</Info><Info label="Motor / combustible">{x.engine} · {x.fuel}</Info><Info label="Tipo">{x.kind}</Info><Info label="VIN / chasis">{x.vin}</Info></div>
    <div><h3 className="drawer-heading">Próximos mantenimientos</h3><ul className="simple-list">{maintenanceRules.slice(0,3).map(r=><li key={r.name}><div className="cell-stack"><strong>{r.name}</strong><small>Cada {number(r.everyKm)} km · último hace {number(r.sinceKm)} km</small></div><StatusBadge status={r.sinceKm>=r.everyKm?'Vencido':r.sinceKm>=r.everyKm*0.85?'Próximo':'Al día'}/></li>)}</ul></div>
    <div><h3 className="drawer-heading">Línea de tiempo de servicios</h3><Timeline items={orders.filter(o=>o.vehicle.id===x.id&&o.companyId===company.id).slice(0,5).map(o=>({title:`${o.id} · ${o.service}`,meta:`${o.date} · ${o.technician}`,text:o.status}))}/></div>
    <div><h3 className="drawer-heading">Historial de propietarios</h3><Timeline items={[{title:x.owner,meta:`Desde 03/${x.year} · actual`,current:true},{title:'Concesionario de origen',meta:`Hasta 03/${x.year}`}]}/></div>
    <div><h3 className="drawer-heading">Accesos compartidos</h3>{shares[x.id]?<div className="share-box"><span>{shares[x.id]}</span><small>Vence en 7 días · enlace de ejemplo</small><div className="flex gap-2"><button className="button-outline" onClick={()=>copyText(shares[x.id]??'')}>Copiar enlace</button><button className="button-outline" onClick={()=>setShares(({[x.id]:_removed,...rest})=>rest)}>Revocar</button></div></div>:<button className="button-outline" onClick={()=>setShares({...shares,[x.id]:`${window.location.origin}/seguimiento/demo`})}><Share2 size={14}/>Crear acceso temporal</button>}</div>
-  </div>}</Drawer></>;
+  </div>)}</Drawer></>;
+}
+
+function VehicleEditor({vehicle,vehicles,customers,onCancel,onSave}:{vehicle:Vehicle;vehicles:Vehicle[];customers:Customer[];onCancel:()=>void;onSave:(v:Vehicle)=>void}){
+ const [draft,setDraft]=useState({...vehicle});const [error,setError]=useState('');
+ const textField=(label:string,key:'plate'|'brand'|'model'|'color'|'engine'|'vin')=><label className="field-label">{label}<input value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/></label>;
+ const choices=(label:string,key:'fuel'|'kind',options:string[])=><label className="field-label">{label}<select value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}>{[...new Set([draft[key],...options])].map(v=><option key={v} value={v}>{v||'Sin registrar'}</option>)}</select></label>;
+ return <form className="space-y-4" noValidate onSubmit={e=>{e.preventDefault();const next={...draft,plate:draft.plate.toUpperCase().replace(/[^A-Z0-9]/g,''),brand:draft.brand.trim(),model:draft.model.trim(),color:draft.color.trim(),engine:draft.engine.trim(),vin:draft.vin.trim()};const issue=vehicleEditError(next,vehicles);if(issue){setError(issue);return;}onSave(next);}}>
+  <p className="text-muted-foreground text-sm">Actualiza la ficha actual. Las órdenes y documentos anteriores conservan sus datos originales.</p>
+  <div className="form-grid">{textField('Placa','plate')}{textField('Marca','brand')}{textField('Modelo','model')}
+   <label className="field-label">Año<input type="number" inputMode="numeric" value={Number.isNaN(draft.year)?'':draft.year} onChange={e=>setDraft({...draft,year:e.target.value===''?NaN:Number(e.target.value)})}/></label>
+   <label className="field-label">Kilometraje<input type="number" inputMode="numeric" value={Number.isNaN(draft.km)?'':draft.km} onChange={e=>setDraft({...draft,km:e.target.value===''?NaN:Number(e.target.value)})}/></label>
+   {textField('Color','color')}{textField('Motor / cilindraje','engine')}{choices('Combustible','fuel',['Gasolina','Diésel','Híbrido','Eléctrico'])}{choices('Tipo','kind',['SUV','Automóvil','Camioneta','Furgoneta','Moto'])}{textField('VIN / chasis','vin')}
+   <label className="field-label">Propietario actual<select value={draft.owner} onChange={e=>setDraft({...draft,owner:e.target.value})}>{[...new Set([draft.owner,...customers.map(c=>c.name)])].map(name=><option key={name} value={name}>{name||'Sin propietario registrado'}</option>)}</select></label>
+  </div>
+  {error&&<p role="alert" className="text-danger text-sm">{error}</p>}
+  <p className="text-muted-foreground text-sm">Los cambios se conservan durante esta sesión de demostración y se pierden al recargar.</p>
+  <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={onCancel}>Cancelar</button><button type="submit" className="button-primary">Guardar cambios</button></div>
+ </form>;
 }
 
 export function OrderHistory(){

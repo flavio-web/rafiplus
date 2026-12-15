@@ -38,3 +38,4 @@ use the editor.
 - Keep records that several screens change (orders, quotes, appointments, inventory, invoices, vehicles, customers) in RafiProvider state seeded from data.ts; a change in one module must show in the others during the demo session.
 - One file per module area in `src/components/rafiplus/` (reception, kanban, quotes, inventory, people, agenda, billing, settings, portal) with shared widgets in `kit.tsx`; route files only mount them, so screens stay independent of the router.
 - Put pricing and balance rules as pure functions in data.ts with a test in src/test; screens must not recompute them inline.
+- Edit current vehicle records through saveVehicle while preserving their id; historical orders and documents retain their original snapshots to avoid rewriting service history.
