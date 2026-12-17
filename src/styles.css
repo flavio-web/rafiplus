@@ -962,6 +962,25 @@ td { font-size:10px;padding:16px 18px;border-bottom:1px solid var(--border);colo
 @media(max-width:720px) { .workspace,.sidebar-collapsed .workspace{margin-left:0}.topbar-actions{min-width:0}.global-search{width:120px;min-width:0}.tech-button{min-height:40px;font-size:11px}.card-actions .icon-button{height:44px;width:44px} }
 .field-label>.chip-row { margin-top:8px; }
 
+/* Pantalla de carga reutilizable: fondo opaco, sin transición de entrada. */
+.custom-fullscreen-loading {
+ position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+ min-height:100vh;min-height:100dvh;overflow:auto;overscroll-behavior:contain;
+ padding:24px;background-color:var(--background);color:var(--foreground);
+ background-image:radial-gradient(ellipse at 50% 43%,color-mix(in oklab,var(--primary) 7%,var(--background)),var(--background) 65%);
+ outline:none;isolation:isolate;
+}
+.fullscreen-loading-content { width:min(100%,420px);display:flex;flex-direction:column;align-items:center;text-align:center; }
+.fullscreen-loading-brand .brand { font-size:29px; }
+.fullscreen-loading-brand .brand-mark { width:40px;height:40px;border-radius:12px; }
+.fullscreen-loading-indicator { position:relative;width:60px;height:60px;margin:38px 0 22px;display:grid;place-items:center; }
+.fullscreen-loading-ring { position:absolute;inset:0;border:2px solid color-mix(in oklab,var(--primary) 15%,var(--background));border-top-color:var(--primary);border-right-color:var(--primary);border-radius:50%;animation:fullscreen-loading-spin 1.2s linear infinite; }
+.fullscreen-loading-core { width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 8px color-mix(in oklab,var(--primary) 8%,var(--background)); }
+.fullscreen-loading-message { min-height:48px;max-width:100%; }
+.fullscreen-loading-message p { margin:0;font-size:14px;font-weight:500;line-height:1.75;color:var(--muted-foreground);overflow-wrap:anywhere; }
+@keyframes fullscreen-loading-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .fullscreen-loading-ring { animation:none; } }
+
 /* Subir o tomar foto */
 .photo-source { display:flex;flex-wrap:wrap;gap:6px;justify-content:center; }
 .photo-source>* { cursor:pointer; }
