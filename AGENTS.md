@@ -44,3 +44,4 @@ use the editor.
 - Read companies from RafiProvider (`companyList`, `saveCompany`), never from the static seed in screens, because the platform admin can register, edit and deactivate them and inactive ones must disappear from pickers.
 - Read company categories from RafiProvider (`categories`, `saveCategory`, `removeCategory`); companies reference them by name, so renames and deletions must go through those functions to stay in sync.
 - Keep CompanyUser memberships and the user directory in RafiProvider; derive active company ids from memberships so Empresas and Usuarios y roles share one source of truth without changing account roles.
+- Keep the City catalog in RafiProvider, with validation and timestamp updates in data.ts; its administrative screen lives in cities.tsx so routes only mount it and demo records remain session-scoped.

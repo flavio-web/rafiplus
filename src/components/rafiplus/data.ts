@@ -182,6 +182,29 @@ export const companyCategories: CompanyCategory[] = [
 export const CATEGORY_NAME_MAX = 60;
 export function categoryError(name:string,list:CompanyCategory[],currentId?:number) { if(!name.trim())return 'Escribe el nombre de la categoría.'; if(name.trim().length>CATEGORY_NAME_MAX)return `El nombre admite hasta ${CATEGORY_NAME_MAX} caracteres.`; if(list.some(x=>x.id!==currentId&&plain(x.name)===plain(name)))return 'Ya existe una categoría con ese nombre.'; return ''; }
 export function nextCategoryId(list:CompanyCategory[]) { return list.reduce((max,c)=>Math.max(max,c.id),0)+1; }
+/** Catálogo de ciudades del administrador; solo datos de demostración. */
+export interface City { id:number; country:string; province:string|null; name:string; slug:string; created_at:string; updated_at:string }
+export type CityInput=Pick<City,'country'|'province'|'name'|'slug'> & {id?:number};
+export const cities:City[]=[
+ {id:1,country:'Ecuador',province:'Pichincha',name:'Quito',slug:'quito',created_at:'2026-12-01T14:00:00Z',updated_at:'2026-12-01T14:00:00Z'},
+ {id:2,country:'Ecuador',province:'Guayas',name:'Guayaquil',slug:'guayaquil',created_at:'2026-12-01T14:00:00Z',updated_at:'2026-12-01T14:00:00Z'},
+ {id:3,country:'Ecuador',province:'Azuay',name:'Cuenca',slug:'cuenca',created_at:'2026-12-01T14:00:00Z',updated_at:'2026-12-01T14:00:00Z'},
+];
+export function citySlug(name:string):string {return plain(name).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+export function cityError(input:CityInput,list:City[]):string {
+ if(!input.country.trim())return 'Escribe el país.';
+ if(!input.name.trim())return 'Escribe el nombre de la ciudad.';
+ if([input.country,input.province??'',input.name].some(s=>s.trim().length>100))return 'El país, la provincia y el nombre admiten hasta 100 caracteres.';
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug.trim())||input.slug.trim().length>100)return 'El slug debe tener hasta 100 caracteres: letras minúsculas, números y guiones entre palabras.';
+ if(list.some(c=>c.id!==input.id&&c.slug===input.slug.trim()))return 'Ya existe una ciudad con ese slug.';
+ if(list.some(c=>c.id!==input.id&&plain(c.country)===plain(input.country)&&plain(c.province??'')===plain(input.province??'')&&plain(c.name)===plain(input.name)))return 'Ya existe esa ciudad en el mismo país y provincia.';
+ return '';
+}
+export function upsertCity(list:City[],input:CityInput,now:string):City[] {
+ const old=list.find(c=>c.id===input.id);
+ const city:City={id:old?.id??list.reduce((max,c)=>Math.max(max,c.id),0)+1,country:input.country.trim(),province:input.province?.trim()||null,name:input.name.trim(),slug:input.slug.trim(),created_at:old?.created_at??now,updated_at:now};
+ return old?list.map(c=>c.id===old.id?city:c):[...list,city];
+}
 /** Fecha y hora en horario de Ecuador (UTC-5), igual en servidor y navegador. */
 export function dateTime(iso:string) { const d=new Date(new Date(iso).getTime()-5*3600000); const p=(n:number)=>String(n).padStart(2,'0'); return `${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; }
 export function activeCompanies(list:Company[]) { return list.filter(c=>c.active); }

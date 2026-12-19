@@ -14,3 +14,4 @@
 - [x] Empresas (SUPER_ADMIN): listado, registro con datos generales y activar/desactivar.
 - [x] Categorías de empresas (SUPER_ADMIN): listado, crear, editar y eliminar.
 - [x] Usuarios por empresa: vincular, editar fechas y activar/desactivar desde Empresas; sincronizar con Usuarios y roles y verificar.
+- [x] Ciudades (administrador): catálogo, formulario, crear, editar, eliminar y verificar.

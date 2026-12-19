@@ -1,8 +1,10 @@
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
 import {toast} from 'sonner';
+import {cities as seedCities,cityError,upsertCity,type City,type CityInput} from './data';
 import {appUsers,seedCompanyUsers,companyUserError,upsertCompanyUser,type CompanyUser,type CompanyUserInput,type AppUser,companies,companyCategories as seedCategories,nextCategoryId,appointments as seedAppointments,orders as seedOrders,quotes as seedQuotes,vehicles as seedVehicles,customers as seedCustomers,inventoryItems as seedItems,technicians as seedTechnicians,skills as seedSkills,stockMovements as seedMovements,invoices as seedInvoices,type Company,type Vehicle,type Customer,type Appointment,type WorkOrder,type Quote,type InventoryItem,type StockMovement,type Invoice,type Technician,type Skill,type CompanyCategory} from './data';
 type Theme = 'light'|'dark'|'system';
 interface AppState {
+ cities:City[];saveCity:(input:CityInput)=>string;removeCity:(id:number)=>void;
  userList:AppUser[];companyUsers:CompanyUser[];saveCompanyUser:(input:CompanyUserInput)=>string;saveAppUser:(user:AppUser)=>void;
  company:Company;setCompany:(id:string)=>void;
  /** Empresas de la plataforma: las administra el SUPER_ADMIN; al editar una principal, sus sucursales heredan nombre, razón social y RUC. */
@@ -23,6 +25,7 @@ interface AppState {
 const Context=createContext<AppState|null>(null);
 function patchById<T extends {id:string}>(list:T[],id:string,patch:Partial<T>){return list.map(x=>x.id===id?{...x,...patch}:x);}
 export function RafiProvider({children}:{children:ReactNode}) {
+ const [cities,setCities]=useState(seedCities);
  const [rawUsers,setRawUsers]=useState(appUsers);const [companyUsers,setCompanyUsers]=useState(()=>seedCompanyUsers(appUsers));const userList=rawUsers.map(u=>({...u,companies:companyUsers.filter(x=>x.userId===u.id&&x.isActive).map(x=>x.companyId)}));
  const [companyList,setCompanyList]=useState(companies); const [categories,setCategories]=useState(seedCategories); const [activeId,setActive]=useState(companies[0]!.id); const company=companyList.find(c=>c.id===activeId)??companyList[0]!; const [theme,setThemeState]=useState<Theme>('light'); const [ready,setReady]=useState(false); const [checkedIn,setCheckedIn]=useState<string[]>([]);
  const [orders,setOrders]=useState(seedOrders); const [quotes,setQuotes]=useState(seedQuotes); const [appts,setAppts]=useState(seedAppointments); const [items,setItems]=useState(seedItems); const [movements,setMovements]=useState(seedMovements); const [invoices,setInvoices]=useState(seedInvoices); const [vehicles,setVehicles]=useState(seedVehicles); const [customers,setCustomers]=useState(seedCustomers); const [technicians,setTechnicians]=useState(seedTechnicians); const [skills,setSkills]=useState(seedSkills);
@@ -37,7 +40,8 @@ export function RafiProvider({children}:{children:ReactNode}) {
  const removeCategory=(id:number)=>{const old=categories.find(c=>c.id===id);if(!old)return;setCompanyList(prev=>prev.map(c=>({...c,categories:c.categories.filter(x=>x!==old.name)})));setCategories(prev=>prev.filter(c=>c.id!==id));};
  const saveCompanyUser=(input:CompanyUserInput)=>{const error=companyUserError(input,companyUsers,companyList,rawUsers);if(error)return error;setCompanyUsers(prev=>upsertCompanyUser(prev,input,new Date().toISOString()));return '';};
  const saveAppUser=(user:AppUser)=>{const isNew=!rawUsers.some(u=>u.id===user.id);setRawUsers(prev=>prev.some(u=>u.id===user.id)?patchById(prev,user.id,user):[...prev,user]);if(isNew)setCompanyUsers(prev=>user.companies.reduce((list,companyId)=>upsertCompanyUser(list,{companyId,userId:user.id,isActive:true,joinedAt:null,leftAt:null},new Date().toISOString()),prev));};
- const value:AppState={userList,companyUsers,saveCompanyUser,saveAppUser,company,setCompany,companyList,saveCompany,categories,saveCategory,removeCategory,theme,setTheme:setThemeState,checkedIn,checkIn,ready,
+ const saveCity=(input:CityInput)=>{const error=cityError(input,cities);if(error)return error;setCities(prev=>upsertCity(prev,input,new Date().toISOString()));return '';};
+ const value:AppState={cities,saveCity,removeCity:id=>setCities(prev=>prev.filter(c=>c.id!==id)),userList,companyUsers,saveCompanyUser,saveAppUser,company,setCompany,companyList,saveCompany,categories,saveCategory,removeCategory,theme,setTheme:setThemeState,checkedIn,checkIn,ready,
   orders,updateOrder:(id,patch)=>setOrders(prev=>patchById(prev,id,patch)),addOrder:order=>setOrders(prev=>[order,...prev]),
   quotes,updateQuote:(id,patch)=>setQuotes(prev=>patchById(prev,id,patch)),addQuote:quote=>setQuotes(prev=>[quote,...prev]),
   appts,updateAppt:(id,patch)=>setAppts(prev=>patchById(prev,id,patch)),addAppt:appt=>setAppts(prev=>[...prev,appt]),

@@ -15,6 +15,7 @@ import { Route as AnticiposRouteImport } from './routes/anticipos'
 import { Route as AprobacionesRouteImport } from './routes/aprobaciones'
 import { Route as BodegaRouteImport } from './routes/bodega'
 import { Route as CategoriasEmpresaRouteImport } from './routes/categorias-empresa'
+import { Route as CiudadesRouteImport } from './routes/ciudades'
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as CobrosRouteImport } from './routes/cobros'
 import { Route as ConfiguracionRouteImport } from './routes/configuracion'
@@ -67,6 +68,11 @@ const BodegaRoute = BodegaRouteImport.update({
 const CategoriasEmpresaRoute = CategoriasEmpresaRouteImport.update({
   id: '/categorias-empresa',
   path: '/categorias-empresa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CiudadesRoute = CiudadesRouteImport.update({
+  id: '/ciudades',
+  path: '/ciudades',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClientesRoute = ClientesRouteImport.update({
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/aprobaciones': typeof AprobacionesRoute
   '/bodega': typeof BodegaRoute
   '/categorias-empresa': typeof CategoriasEmpresaRoute
+  '/ciudades': typeof CiudadesRoute
   '/clientes': typeof ClientesRoute
   '/cobros': typeof CobrosRoute
   '/configuracion': typeof ConfiguracionRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/aprobaciones': typeof AprobacionesRoute
   '/bodega': typeof BodegaRoute
   '/categorias-empresa': typeof CategoriasEmpresaRoute
+  '/ciudades': typeof CiudadesRoute
   '/clientes': typeof ClientesRoute
   '/cobros': typeof CobrosRoute
   '/configuracion': typeof ConfiguracionRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/aprobaciones': typeof AprobacionesRoute
   '/bodega': typeof BodegaRoute
   '/categorias-empresa': typeof CategoriasEmpresaRoute
+  '/ciudades': typeof CiudadesRoute
   '/clientes': typeof ClientesRoute
   '/cobros': typeof CobrosRoute
   '/configuracion': typeof ConfiguracionRoute
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/aprobaciones'
     | '/bodega'
     | '/categorias-empresa'
+    | '/ciudades'
     | '/clientes'
     | '/cobros'
     | '/configuracion'
@@ -319,6 +329,7 @@ export interface FileRouteTypes {
     | '/aprobaciones'
     | '/bodega'
     | '/categorias-empresa'
+    | '/ciudades'
     | '/clientes'
     | '/cobros'
     | '/configuracion'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/aprobaciones'
     | '/bodega'
     | '/categorias-empresa'
+    | '/ciudades'
     | '/clientes'
     | '/cobros'
     | '/configuracion'
@@ -382,6 +394,7 @@ export interface RootRouteChildren {
   AprobacionesRoute: typeof AprobacionesRoute
   BodegaRoute: typeof BodegaRoute
   CategoriasEmpresaRoute: typeof CategoriasEmpresaRoute
+  CiudadesRoute: typeof CiudadesRoute
   ClientesRoute: typeof ClientesRoute
   CobrosRoute: typeof CobrosRoute
   ConfiguracionRoute: typeof ConfiguracionRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       path: '/categorias-empresa'
       fullPath: '/categorias-empresa'
       preLoaderRoute: typeof CategoriasEmpresaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ciudades': {
+      id: '/ciudades'
+      path: '/ciudades'
+      fullPath: '/ciudades'
+      preLoaderRoute: typeof CiudadesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clientes': {
@@ -622,6 +642,7 @@ const rootRouteChildren: RootRouteChildren = {
   AprobacionesRoute: AprobacionesRoute,
   BodegaRoute: BodegaRoute,
   CategoriasEmpresaRoute: CategoriasEmpresaRoute,
+  CiudadesRoute: CiudadesRoute,
   ClientesRoute: ClientesRoute,
   CobrosRoute: CobrosRoute,
   ConfiguracionRoute: ConfiguracionRoute,
