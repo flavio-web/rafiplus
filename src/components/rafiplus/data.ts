@@ -1,4 +1,4 @@
-export interface Company { id: string; name: string; branch: string; city: string; initials: string; parentId: string | null; ruc: string; legalName: string; address: string; phone: string; email: string; hours: string; distance: string }
+export interface Company { id: string; name: string; branch: string; city: string; initials: string; parentId: string | null; ruc: string; legalName: string; address: string; phone: string; email: string; hours: string; distance: string; active: boolean; categories: string[] }
 export interface Vehicle { id: string; plate: string; brand: string; model: string; year: number; km: number; owner: string; color: string; fuel: string; engine: string; vin: string; kind: string }
 export interface Customer { id: string; name: string; idNumber: string; phone: string; email: string; city: string; address: string; balance: number }
 export interface WorkOrder { id: string; companyId: string; vehicle: Vehicle; status: string; technician: string; technicians: string[]; priority: string; service: string; type: string; minutes: number; alerts: string[]; date: string; total: number }
@@ -18,9 +18,9 @@ export interface AppUser { id: string; name: string; email: string; role: string
 export const TODAY = '2026-12-14';
 export const IVA = 15;
 export const companies: Company[] = [
- { id:'motor', name:'MOTOR PRO', branch:'Sucursal Norte', city:'Quito', initials:'MP', parentId:null, ruc:'1792345678001', legalName:'Motor Pro Servicios Automotrices S.A.', address:'Av. Galo Plaza Lasso y Los Pinos, Quito', phone:'02 245 6789', email:'norte@motorpro.example', hours:'Lun–Vie 08:00–18:00 · Sáb 08:00–13:00', distance:'2,4 km' },
- { id:'sur', name:'MOTOR PRO', branch:'Sucursal Sur', city:'Quito', initials:'MP', parentId:'motor', ruc:'1792345678001', legalName:'Motor Pro Servicios Automotrices S.A.', address:'Av. Maldonado S28-145, Quito', phone:'02 267 4411', email:'sur@motorpro.example', hours:'Lun–Vie 08:00–17:30', distance:'9,8 km' },
- { id:'auto', name:'AUTOSERVICIO DEL PACÍFICO', branch:'Matriz', city:'Guayaquil', initials:'AP', parentId:null, ruc:'0992876543001', legalName:'Autoservicio del Pacífico Cía. Ltda.', address:'Av. Francisco de Orellana, Mz. 111, Guayaquil', phone:'04 268 3300', email:'info@autopacifico.example', hours:'Lun–Sáb 08:00–18:00', distance:'412 km' },
+ { id:'motor', name:'MOTOR PRO', branch:'Sucursal Norte', city:'Quito', initials:'MP', parentId:null, ruc:'1792345678001', legalName:'Motor Pro Servicios Automotrices S.A.', address:'Av. Galo Plaza Lasso y Los Pinos, Quito', phone:'02 245 6789', email:'norte@motorpro.example', hours:'Lun–Vie 08:00–18:00 · Sáb 08:00–13:00', distance:'2,4 km', active:true, categories:['Lubricadora','Mecánica general'] },
+ { id:'sur', name:'MOTOR PRO', branch:'Sucursal Sur', city:'Quito', initials:'MP', parentId:'motor', ruc:'1792345678001', legalName:'Motor Pro Servicios Automotrices S.A.', address:'Av. Maldonado S28-145, Quito', phone:'02 267 4411', email:'sur@motorpro.example', hours:'Lun–Vie 08:00–17:30', distance:'9,8 km', active:true, categories:['Lubricadora','Mecánica general'] },
+ { id:'auto', name:'AUTOSERVICIO DEL PACÍFICO', branch:'Matriz', city:'Guayaquil', initials:'AP', parentId:null, ruc:'0992876543001', legalName:'Autoservicio del Pacífico Cía. Ltda.', address:'Av. Francisco de Orellana, Mz. 111, Guayaquil', phone:'04 268 3300', email:'info@autopacifico.example', hours:'Lun–Sáb 08:00–18:00', distance:'412 km', active:true, categories:['Mecánica general','Frenos y suspensión'] },
 ];
 const v = (id:string,plate:string,brand:string,model:string,year:number,km:number,owner:string,color:string,fuel:string,engine:string,kind:string):Vehicle => ({id,plate,brand,model,year,km,owner,color,fuel,engine,kind,vin:`9BG${plate}${year}KT${String(km).padStart(6,'0')}`.slice(0,17)});
 export const vehicles: Vehicle[] = [
@@ -155,7 +155,7 @@ export function invoiceBalance(i:Pick<Invoice,'total'|'retention'|'paid'|'status
 /** Citas: cupos por horario y talleres entre los que el personal puede agendar (el propio y sus sucursales). */
 export const SLOT_CAPACITY = 2;
 export function slotsTaken(list:Pick<Appointment,'companyId'|'date'|'time'|'status'>[], companyId:string, date:string, time:string) { return list.filter(a=>a.companyId===companyId&&a.date===date&&a.time===time&&!['Cancelada','No asistió'].includes(a.status)).length; }
-export function companyBranches(companyId:string) { const root=companies.find(c=>c.id===companyId)?.parentId ?? companyId; return companies.filter(c=>c.id===root||c.parentId===root); }
+export function companyBranches(companyId:string, list:Company[]=companies) { const root=list.find(c=>c.id===companyId)?.parentId ?? companyId; return list.filter(c=>c.id===root||c.parentId===root); }
 
 /** Correcciones de la ficha: la placa sigue siendo única y los valores numéricos deben ser válidos. */
 export function vehicleEditError(vehicle:Vehicle,list:Vehicle[]):string {
@@ -165,5 +165,21 @@ export function vehicleEditError(vehicle:Vehicle,list:Vehicle[]):string {
  if(!vehicle.brand.trim()||!vehicle.model.trim())return 'Completa la marca y el modelo.';
  if(!Number.isInteger(vehicle.year)||vehicle.year<1950||vehicle.year>2027)return 'Escribe un año válido entre 1950 y 2027.';
  if(!Number.isInteger(vehicle.km)||vehicle.km<0)return 'Escribe un kilometraje válido, igual o mayor a cero.';
+ return '';
+}
+
+/** Administración de la plataforma: una empresa inactiva no se puede elegir ni recibe citas; las sucursales comparten el RUC de su empresa principal. */
+export const companyCategories = ['Lubricadora','Mecánica general','Frenos y suspensión','Electricidad','Enderezada y pintura','Llantas y alineación'];
+export function activeCompanies(list:Company[]) { return list.filter(c=>c.active); }
+export function companyError(c:Company,list:Company[]):string {
+ const flat=(t:string)=>t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); const root=(x:Company)=>x.parentId??x.id;
+ if(!c.name.trim())return 'Escribe el nombre comercial.';
+ if(!c.legalName.trim())return 'Escribe la razón social.';
+ if(!/^\d{13}$/.test(c.ruc.trim()))return 'El RUC debe tener 13 dígitos.';
+ if(list.some(x=>x.id!==c.id&&x.ruc===c.ruc.trim()&&root(x)!==root(c)))return 'Ya existe otra empresa registrada con ese RUC.';
+ if(!c.branch.trim())return 'Escribe el nombre del establecimiento o sucursal.';
+ if(list.some(x=>x.id!==c.id&&root(x)===root(c)&&flat(x.branch)===flat(c.branch)))return 'Esa empresa ya tiene una sucursal con ese nombre.';
+ if(!c.city.trim())return 'Escribe la ciudad.';
+ if(c.email.trim()&&!/^\S+@\S+\.\S+$/.test(c.email.trim()))return 'Escribe un correo válido.';
  return '';
 }

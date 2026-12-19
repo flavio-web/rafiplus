@@ -2,19 +2,18 @@ import {useState,type ReactNode} from 'react';
 import {Building2,Save,MapPin,Plus,Trash2,Clock,CalendarOff,CalendarCog,FileKey,Upload} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading} from './shared';
-import {companies} from './data';
+import {companyCategories as categories} from './data';
 import {useRafi} from './context';
 import {TabBar,Chip,Timeline,PhotoSource} from './kit';
 
 const days=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
-const categories=['Lubricadora','Mecánica general','Frenos y suspensión','Electricidad','Enderezada y pintura','Llantas y alineación'];
 const audit=[{title:'Actualización de horarios de atención',meta:'Flavio Román · 10/12/2026, 10:30',text:'Sábado: 08:00–13:00 (antes cerrado)'},{title:'IVA actualizado a 15 %',meta:'Gabriela Mena · 02/12/2026, 09:12',text:'Parámetros › IVA: 12 → 15'},{title:'Valor de hora hombre',meta:'Flavio Román · 28/11/2026, 16:45',text:'$ 22,00 → $ 25,00 (sin IVA)'},{title:'Nuevo punto de emisión 002',meta:'Gabriela Mena · 15/11/2026, 11:20',text:'Facturación › Establecimiento 001'},{title:'Capacidad por horario de citas',meta:'Flavio Román · 03/11/2026, 08:05',text:'1 → 2 vehículos por horario'}];
 function RuleTable({title,children}:{title:string;children:ReactNode}){return <section className="rule-table"><header>{title}</header><div>{children}</div></section>;}
 function Rule({label,help,children}:{label:string;help?:string;children:ReactNode}){return <label className="rule-row"><span><strong>{label}</strong>{help&&<small>{help}</small>}</span>{children}</label>;}
 
 export function SettingsPage({tab,onTab}:{tab:string;onTab:(v:string)=>void}){
- const {company}=useRafi();const [dirty,setDirty]=useState(false);
- const [selected,setSelected]=useState(['Lubricadora','Mecánica general']);const [exceptions,setExceptions]=useState([{date:'2026-12-25',note:'Navidad',closed:true},{date:'2026-12-31',note:'Fin de año · hasta las 13:00',closed:false}]);const [exception,setException]=useState({date:'',note:''});
+ const {company,companyList:companies}=useRafi();const [dirty,setDirty]=useState(false);
+ const [selected,setSelected]=useState(company.categories);const [exceptions,setExceptions]=useState([{date:'2026-12-25',note:'Navidad',closed:true},{date:'2026-12-31',note:'Fin de año · hasta las 13:00',closed:false}]);const [exception,setException]=useState({date:'',note:''});
  const [branches,setBranches]=useState(companies.filter(c=>c.id===company.id||c.parentId===company.id||c.id===company.parentId).map(c=>`${c.branch} · ${c.city}`));const [branch,setBranch]=useState('');const [p12,setP12]=useState('');const [logo,setLogo]=useState('');
  const active=['Datos','Parámetros','Facturación','Historia'].includes(tab)?tab:'Datos';
  return <><PageHeading title="Configuración de la empresa" description="Tu taller tiene su propia forma de trabajar. Configúrala aquí."/>

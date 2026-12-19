@@ -18,6 +18,7 @@ import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as CobrosRouteImport } from './routes/cobros'
 import { Route as ConfiguracionRouteImport } from './routes/configuracion'
 import { Route as CotizacionesRouteImport } from './routes/cotizaciones'
+import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as EspecialidadesRouteImport } from './routes/especialidades'
 import { Route as FacturasRouteImport } from './routes/facturas'
 import { Route as GruposRouteImport } from './routes/grupos'
@@ -80,6 +81,11 @@ const ConfiguracionRoute = ConfiguracionRouteImport.update({
 const CotizacionesRoute = CotizacionesRouteImport.update({
   id: '/cotizaciones',
   path: '/cotizaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmpresasRoute = EmpresasRouteImport.update({
+  id: '/empresas',
+  path: '/empresas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EspecialidadesRoute = EspecialidadesRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/cobros': typeof CobrosRoute
   '/configuracion': typeof ConfiguracionRoute
   '/cotizaciones': typeof CotizacionesRoute
+  '/empresas': typeof EmpresasRoute
   '/especialidades': typeof EspecialidadesRoute
   '/facturas': typeof FacturasRoute
   '/grupos': typeof GruposRoute
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/cobros': typeof CobrosRoute
   '/configuracion': typeof ConfiguracionRoute
   '/cotizaciones': typeof CotizacionesRoute
+  '/empresas': typeof EmpresasRoute
   '/especialidades': typeof EspecialidadesRoute
   '/facturas': typeof FacturasRoute
   '/grupos': typeof GruposRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/cobros': typeof CobrosRoute
   '/configuracion': typeof ConfiguracionRoute
   '/cotizaciones': typeof CotizacionesRoute
+  '/empresas': typeof EmpresasRoute
   '/especialidades': typeof EspecialidadesRoute
   '/facturas': typeof FacturasRoute
   '/grupos': typeof GruposRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/cobros'
     | '/configuracion'
     | '/cotizaciones'
+    | '/empresas'
     | '/especialidades'
     | '/facturas'
     | '/grupos'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/cobros'
     | '/configuracion'
     | '/cotizaciones'
+    | '/empresas'
     | '/especialidades'
     | '/facturas'
     | '/grupos'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/cobros'
     | '/configuracion'
     | '/cotizaciones'
+    | '/empresas'
     | '/especialidades'
     | '/facturas'
     | '/grupos'
@@ -361,6 +373,7 @@ export interface RootRouteChildren {
   CobrosRoute: typeof CobrosRoute
   ConfiguracionRoute: typeof ConfiguracionRoute
   CotizacionesRoute: typeof CotizacionesRoute
+  EmpresasRoute: typeof EmpresasRoute
   EspecialidadesRoute: typeof EspecialidadesRoute
   FacturasRoute: typeof FacturasRoute
   GruposRoute: typeof GruposRoute
@@ -444,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/cotizaciones'
       fullPath: '/cotizaciones'
       preLoaderRoute: typeof CotizacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/empresas': {
+      id: '/empresas'
+      path: '/empresas'
+      fullPath: '/empresas'
+      preLoaderRoute: typeof EmpresasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/especialidades': {
@@ -585,6 +605,7 @@ const rootRouteChildren: RootRouteChildren = {
   CobrosRoute: CobrosRoute,
   ConfiguracionRoute: ConfiguracionRoute,
   CotizacionesRoute: CotizacionesRoute,
+  EmpresasRoute: EmpresasRoute,
   EspecialidadesRoute: EspecialidadesRoute,
   FacturasRoute: FacturasRoute,
   GruposRoute: GruposRoute,

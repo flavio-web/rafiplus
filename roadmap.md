@@ -11,3 +11,4 @@
 - [x] Facturación, cobros y anticipos.
 - [x] Configuración completa de la empresa.
 - [x] Portal del cliente, seguimiento público y registro con OTP.
+- [x] Empresas (SUPER_ADMIN): listado, registro con datos generales y activar/desactivar.

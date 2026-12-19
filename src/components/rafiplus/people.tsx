@@ -3,7 +3,7 @@ import {Link} from '@tanstack/react-router';
 import {Plus,UserPlus,Check,Minus,Share2,Wrench,Phone,Pencil,Trash2,Search,CheckCircle2} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,PlateBadge,StatusBadge} from './shared';
-import {companies,findRegisteredPerson,skillError,appUsers,roles,permissions,currency,number,initials,maintenanceRules,vehicleEditError,type Customer,type Vehicle,type WorkOrder,type Technician,type AppUser,type Skill} from './data';
+import {findRegisteredPerson,skillError,appUsers,roles,permissions,currency,number,initials,maintenanceRules,vehicleEditError,type Customer,type Vehicle,type WorkOrder,type Technician,type AppUser,type Skill} from './data';
 import {useRafi} from './context';
 import {DataTable,Drawer,Modal,ConfirmDialog,Info,Chip,Timeline,TabBar,EmptyState,copyText,type Column} from './kit';
 
@@ -68,7 +68,7 @@ function SkillPicker({value,onChange}:{value:string[];onChange:(next:string[])=>
  return <div className="chip-row" role="group" aria-label="Habilidades">{skills.map(s=><button type="button" key={s.id} aria-pressed={value.includes(s.name)} className={`chip-toggle ${value.includes(s.name)?'active':''}`} onClick={()=>onChange(value.includes(s.name)?value.filter(x=>x!==s.name):[...value,s.name])}>{s.name}</button>)}{skills.length===0&&<small className="text-muted-foreground">Aún no hay habilidades. Créalas en el módulo Habilidades.</small>}</div>;
 }
 function AddTechnician({onClose}:{onClose:()=>void}){
- const {company,technicians,saveTechnician,customers}=useRafi();
+ const {company,technicians,saveTechnician,customers,companyList:companies}=useRafi();
  const [idNumber,setIdNumber]=useState('');const [searched,setSearched]=useState('');const [f,setF]=useState({name:'',phone:'',email:''});const [picked,setPicked]=useState<string[]>([]);const [error,setError]=useState('');
  const existing=technicians.find(t=>t.idNumber===searched);const person=searched?findRegisteredPerson(searched,technicians,customers):undefined;const already=!!existing?.companies.includes(company.id);
  const search=()=>{const id=idNumber.trim();if(!/^\d{10}$/.test(id)){setError('La cédula debe tener 10 dígitos.');setSearched('');return;}setError('');setSearched(id);setPicked(technicians.find(t=>t.idNumber===id)?.specialties??[]);};
@@ -91,7 +91,7 @@ function AddTechnician({onClose}:{onClose:()=>void}){
 }
 
 export function Technicians(){
- const {orders,company,technicians,saveTechnician}=useRafi();const [open,setOpen]=useState<string|null>(null);const [adding,setAdding]=useState(false);const [removing,setRemoving]=useState(false);
+ const {orders,company,technicians,saveTechnician,companyList:companies}=useRafi();const [open,setOpen]=useState<string|null>(null);const [adding,setAdding]=useState(false);const [removing,setRemoving]=useState(false);
  const team=technicians.filter(x=>x.companies.includes(company.id));const t=team.find(x=>x.id===open);
  const assigned=(name:string)=>orders.filter(o=>o.technicians.includes(name)&&o.companyId===company.id&&o.status!=='Facturación');
  const columns:Column<Technician>[]=[{header:'TÉCNICO',cell:r=><div className="client-cell"><span className="avatar">{r.initials}</span><div><strong>{r.name}</strong><span>{r.idNumber} · {r.phone}</span></div></div>,sort:r=>r.name},{header:'HABILIDADES',cell:r=><div className="chip-row">{r.specialties.map(s=><Chip key={s}>{s}</Chip>)}{r.specialties.length===0&&'Sin habilidades'}</div>},{header:'CARGA ACTUAL',cell:r=>`${assigned(r.name).length} OT`,sort:r=>assigned(r.name).length,align:'right'},{header:'HORAS DEL MES',cell:r=><div className="hours-cell"><span><strong>{r.hours} h</strong> / {r.goal} h</span><div className="progress-track"><i style={{width:`${r.hours/r.goal*100}%`}}/></div></div>,sort:r=>r.hours},{header:'ESTADO',cell:r=><StatusBadge status={r.status}/>}];

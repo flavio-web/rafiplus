@@ -3,7 +3,9 @@ import {toast} from 'sonner';
 import {companies,appointments as seedAppointments,orders as seedOrders,quotes as seedQuotes,vehicles as seedVehicles,customers as seedCustomers,inventoryItems as seedItems,technicians as seedTechnicians,skills as seedSkills,stockMovements as seedMovements,invoices as seedInvoices,type Company,type Vehicle,type Customer,type Appointment,type WorkOrder,type Quote,type InventoryItem,type StockMovement,type Invoice,type Technician,type Skill} from './data';
 type Theme = 'light'|'dark'|'system';
 interface AppState {
- company:Company;setCompany:(id:string)=>void;theme:Theme;setTheme:(theme:Theme)=>void;checkedIn:string[];checkIn:(id:string)=>void;ready:boolean;
+ company:Company;setCompany:(id:string)=>void;
+ /** Empresas de la plataforma: las administra el SUPER_ADMIN; al editar una principal, sus sucursales heredan nombre, razón social y RUC. */
+ companyList:Company[];saveCompany:(company:Company)=>void;theme:Theme;setTheme:(theme:Theme)=>void;checkedIn:string[];checkIn:(id:string)=>void;ready:boolean;
  /** Registros de la sesión de demostración: viven en memoria y se pierden al recargar. */
  orders:WorkOrder[];updateOrder:(id:string,patch:Partial<WorkOrder>)=>void;addOrder:(order:WorkOrder)=>void;
  quotes:Quote[];updateQuote:(id:string,patch:Partial<Quote>)=>void;addQuote:(quote:Quote)=>void;
@@ -18,13 +20,14 @@ interface AppState {
 const Context=createContext<AppState|null>(null);
 function patchById<T extends {id:string}>(list:T[],id:string,patch:Partial<T>){return list.map(x=>x.id===id?{...x,...patch}:x);}
 export function RafiProvider({children}:{children:ReactNode}) {
- const [company,setActive]=useState(companies[0]!); const [theme,setThemeState]=useState<Theme>('light'); const [ready,setReady]=useState(false); const [checkedIn,setCheckedIn]=useState<string[]>([]);
+ const [companyList,setCompanyList]=useState(companies); const [activeId,setActive]=useState(companies[0]!.id); const company=companyList.find(c=>c.id===activeId)??companyList[0]!; const [theme,setThemeState]=useState<Theme>('light'); const [ready,setReady]=useState(false); const [checkedIn,setCheckedIn]=useState<string[]>([]);
  const [orders,setOrders]=useState(seedOrders); const [quotes,setQuotes]=useState(seedQuotes); const [appts,setAppts]=useState(seedAppointments); const [items,setItems]=useState(seedItems); const [movements,setMovements]=useState(seedMovements); const [invoices,setInvoices]=useState(seedInvoices); const [vehicles,setVehicles]=useState(seedVehicles); const [customers,setCustomers]=useState(seedCustomers); const [technicians,setTechnicians]=useState(seedTechnicians); const [skills,setSkills]=useState(seedSkills);
  useEffect(()=>{ const saved=localStorage.getItem('rafiplus-theme'); if(saved==='dark'||saved==='light'||saved==='system')setThemeState(saved);setReady(true);},[]);
  useEffect(()=>{if(!ready)return;const media=window.matchMedia('(prefers-color-scheme: dark)');const apply=()=>document.documentElement.classList.toggle('dark',theme==='dark'||(theme==='system'&&media.matches));apply();media.addEventListener('change',apply);localStorage.setItem('rafiplus-theme',theme);return()=>media.removeEventListener('change',apply);},[theme,ready]);
- const setCompany=(id:string)=>{const next=companies.find(c=>c.id===id);if(next){setActive(next);toast.success(`Ahora estás en ${next.name} – ${next.branch}`);}};
+ const setCompany=(id:string)=>{const next=companyList.find(c=>c.id===id&&c.active);if(next){setActive(next.id);toast.success(`Ahora estás en ${next.name} – ${next.branch}`);}};
  const checkIn=(id:string)=>{if(!appts.some(a=>a.id===id&&a.companyId===company.id))return;setCheckedIn(prev=>prev.includes(id)?prev:[...prev,id]);setAppts(prev=>patchById(prev,id,{status:'En sala'}));toast.success('Check-in realizado. El vehículo está en sala.');};
- const value:AppState={company,setCompany,theme,setTheme:setThemeState,checkedIn,checkIn,ready,
+ const saveCompany=(c:Company)=>setCompanyList(prev=>(prev.some(x=>x.id===c.id)?patchById(prev,c.id,c):[...prev,c]).map(x=>x.parentId===c.id?{...x,name:c.name,legalName:c.legalName,ruc:c.ruc,initials:c.initials}:x));
+ const value:AppState={company,setCompany,companyList,saveCompany,theme,setTheme:setThemeState,checkedIn,checkIn,ready,
   orders,updateOrder:(id,patch)=>setOrders(prev=>patchById(prev,id,patch)),addOrder:order=>setOrders(prev=>[order,...prev]),
   quotes,updateQuote:(id,patch)=>setQuotes(prev=>patchById(prev,id,patch)),addQuote:quote=>setQuotes(prev=>[quote,...prev]),
   appts,updateAppt:(id,patch)=>setAppts(prev=>patchById(prev,id,patch)),addAppt:appt=>setAppts(prev=>[...prev,appt]),

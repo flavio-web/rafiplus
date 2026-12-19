@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {format,parseISO} from 'date-fns';
 import {es} from 'date-fns/locale';
 import {ArrowLeft,ArrowRight,CalendarPlus,Car,Check,CheckCircle2,Clock,MapPin,Plus,Search,Share2} from 'lucide-react';
-import {companies,companyBranches,shortDate,slotsTaken,SLOT_CAPACITY,TODAY,type Appointment,type Vehicle} from './data';
+import {companyBranches,shortDate,slotsTaken,SLOT_CAPACITY,TODAY,type Appointment,type Vehicle} from './data';
 import {useRafi} from './context';
 import {VoiceTextarea,QRCodeCard,Chip,Info,EmptyState,copyText,downloadFile} from './kit';
 
@@ -18,8 +18,8 @@ interface VehiclePick {plate:string;label:string;owner:string;phone:string}
  * el taller lo usa desde la agenda con su sucursal ya elegida y cualquier cliente.
  */
 export function BookingFlow({mode,defaultCompanyId,clientName='',clientVehicles=[],onDone}:{mode:'cliente'|'taller';defaultCompanyId:string;clientName?:string;clientVehicles?:Vehicle[];onDone:(created?:Appointment)=>void}){
- const {appts,addAppt,vehicles,customers}=useRafi();const toPick=(x:Vehicle):VehiclePick=>({plate:x.plate,label:`${x.brand} ${x.model}`,owner:x.owner,phone:customers.find(c=>c.name===x.owner)?.phone??''});const staff=mode==='taller';
- const shops=staff?companyBranches(defaultCompanyId):companies;const days=staff?[TODAY,...clientDays]:clientDays;
+ const {appts,addAppt,vehicles,customers,companyList:companies}=useRafi();const toPick=(x:Vehicle):VehiclePick=>({plate:x.plate,label:`${x.brand} ${x.model}`,owner:x.owner,phone:customers.find(c=>c.name===x.owner)?.phone??''});const staff=mode==='taller';
+ const shops=(staff?companyBranches(defaultCompanyId,companies):companies).filter(c=>c.active);const days=staff?[TODAY,...clientDays]:clientDays;
  const [extra,setExtra]=useState<VehiclePick[]>([]);const pool=staff?[...vehicles.map(toPick),...extra]:clientVehicles.map(toPick);
  const [step,setStep]=useState(1);const [companyId,setCompanyId]=useState(defaultCompanyId);const [plate,setPlate]=useState(staff?'':pool[0]?.plate??'');const [q,setQ]=useState('');const [adding,setAdding]=useState(false);const [draft,setDraft]=useState(emptyDraft);const [draftError,setDraftError]=useState('');
  const [service,setService]=useState(bookingServices[0]??'');const [description,setDescription]=useState('');const [date,setDate]=useState(days[0]??'');const [time,setTime]=useState('');const [origin,setOrigin]=useState(origins[0]??'');const [created,setCreated]=useState<Appointment|null>(null);
