@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {Plus,Pencil,Power,ShieldCheck,Trash2} from 'lucide-react';
+import {Plus,Pencil,Power,ShieldCheck,Trash2,Users} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,StatusBadge} from './shared';
-import {companyError,categoryError,dateTime,initials,CATEGORY_NAME_MAX,type Company,type CompanyCategory} from './data';
+import {companyError,categoryError,dateTime,initials,CATEGORY_NAME_MAX,type Company,type CompanyCategory,companyUserState,companyUserDateInput,companyUserDateValue,type CompanyUser,type CompanyUserInput} from './data';
 import {useRafi} from './context';
 import {DataTable,Modal,ConfirmDialog,Chip,type Column} from './kit';
 
@@ -11,7 +11,7 @@ const IN_USE='No puedes desactivar la empresa en la que estás trabajando. Cambi
 
 /** Administración de la plataforma (SUPER_ADMIN): registro de empresas con sus datos generales y control de acceso. */
 export function CompaniesAdmin(){
- const {companyList,saveCompany,company,categories}=useRafi();const companyCategories=categories.map(c=>c.name);const [editing,setEditing]=useState<Company|null>(null);const [error,setError]=useState('');const [toggling,setToggling]=useState<Company|null>(null);
+ const {companyList,saveCompany,company,categories}=useRafi();const companyCategories=categories.map(c=>c.name);const [editing,setEditing]=useState<Company|null>(null);const [error,setError]=useState('');const [toggling,setToggling]=useState<Company|null>(null);const [membersOf,setMembersOf]=useState<Company|null>(null);
  const isNew=!!editing&&!companyList.some(c=>c.id===editing.id);const roots=companyList.filter(c=>!c.parentId&&c.id!==editing?.id);const hasBranches=!!editing&&companyList.some(c=>c.parentId===editing.id);
  const active=companyList.filter(c=>c.active).length;
  const open=(c:Company)=>{setError('');setEditing(c);};
@@ -28,7 +28,7 @@ export function CompaniesAdmin(){
   {header:'CIUDAD',cell:r=>r.city,sort:r=>r.city},
   {header:'CONTACTO',cell:r=><div className="cell-stack"><strong>{r.phone||'Sin teléfono'}</strong><small>{r.email||'Sin correo'}</small></div>},
   {header:'ESTADO',cell:r=><StatusBadge status={stateOf(r)}/>,sort:r=>stateOf(r)},
-  {header:'ACCIONES',align:'right',cell:r=><div className="row-actions"><button type="button" className="icon-button" title="Editar" aria-label={`Editar ${r.name} ${r.branch}`} onClick={()=>open(r)}><Pencil size={15}/></button><button type="button" className="button-outline" aria-label={`${r.active?'Desactivar':'Activar'} ${r.name} ${r.branch}`} onClick={()=>toggle(r)}><Power size={14}/>{r.active?'Desactivar':'Activar'}</button></div>},
+  {header:'ACCIONES',align:'right',cell:r=><div className="row-actions"><button type="button" className="button-outline" aria-label={`Gestionar usuarios de ${r.name} ${r.branch}`} onClick={()=>setMembersOf(r)}><Users size={14}/>Usuarios</button><button type="button" className="icon-button" title="Editar" aria-label={`Editar ${r.name} ${r.branch}`} onClick={()=>open(r)}><Pencil size={15}/></button><button type="button" className="button-outline" aria-label={`${r.active?'Desactivar':'Activar'} ${r.name} ${r.branch}`} onClick={()=>toggle(r)}><Power size={14}/>{r.active?'Desactivar':'Activar'}</button></div>},
  ];
  return <><PageHeading title="Empresas" description="Registra los talleres de la plataforma y controla cuáles pueden usar RafiPlus."><Chip tone="info"><ShieldCheck size={12} className="inline mr-1"/>SUPER_ADMIN</Chip><button className="button-primary" onClick={()=>open(blank())}><Plus size={16}/>Registrar empresa</button></PageHeading>
   <DataTable rows={companyList} columns={columns} rowKey={r=>r.id} searchText={r=>`${r.name} ${r.branch} ${r.legalName} ${r.ruc} ${r.city}`} filters={[{label:'Estado',get:stateOf},{label:'Ciudad',get:r=>r.city}]} searchPlaceholder="Buscar por nombre, RUC o ciudad…" emptyTitle="No encontramos empresas" toolbar={<span className="text-xs text-muted-foreground" role="status">{companyList.length} registradas · {active} activas · {companyList.length-active} inactivas</span>}/>
@@ -51,6 +51,7 @@ export function CompaniesAdmin(){
    {error&&<p role="alert" className="text-sm text-danger">{error}</p>}
    <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={()=>setEditing(null)}>Cancelar</button><button className="button-primary" type="submit">{isNew?'Registrar empresa':'Guardar cambios'}</button></div>
   </form>}</Modal>
+  <Modal open={!!membersOf} onClose={()=>setMembersOf(null)} title="Usuarios de la empresa" wide>{membersOf&&<CompanyUsers company={companyList.find(c=>c.id===membersOf.id)??membersOf}/>}</Modal>
   <ConfirmDialog open={!!toggling} onClose={()=>setToggling(null)} onConfirm={()=>{if(!toggling)return;saveCompany({...toggling,active:false});toast.success(`${toggling.name} – ${toggling.branch} quedó inactiva.`);}} title="Desactivar empresa" text={toggling?`${toggling.name} – ${toggling.branch} dejará de aparecer para sus usuarios y no recibirá citas nuevas. Sus datos se conservan y puedes activarla cuando quieras.`:''} confirmLabel="Desactivar"/></>;
 }
 
@@ -77,4 +78,40 @@ export function CompanyCategories(){
    <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={()=>setEditing(null)}>Cancelar</button><button className="button-primary" type="submit">{isNew?'Crear categoría':'Guardar cambios'}</button></div>
   </form>}</Modal>
   <ConfirmDialog open={!!deleting} onClose={()=>setDeleting(null)} onConfirm={()=>{if(!deleting)return;removeCategory(deleting.id);toast.success(`Se eliminó «${deleting.name}».`);}} title="Eliminar categoría" text={deleting?(uses(deleting)?`«${deleting.name}» está asignada a ${uses(deleting)} empresa${uses(deleting)>1?'s':''}. Al eliminarla también se quita de esas empresas.`:`«${deleting.name}» no está asignada a ninguna empresa.`):''} confirmLabel="Eliminar"/></>;
+}
+
+/** Gestión de CompanyUser dentro de la empresa; no modifica roles ni cuentas. */
+function CompanyUsers({company}:{company:Company}){
+ const {companyUsers,userList,saveCompanyUser}=useRafi();
+ const [editing,setEditing]=useState<CompanyUserInput|null>(null);const [error,setError]=useState('');const [query,setQuery]=useState('');const [toggling,setToggling]=useState<CompanyUser|null>(null);
+ const rows=companyUsers.filter(m=>m.companyId===company.id);const user=(id:string)=>userList.find(u=>u.id===id);
+ const isNew=editing?.id===undefined;const current=rows.find(m=>m.id===editing?.id);
+ const open=(input:CompanyUserInput)=>{setEditing(input);setError('');setQuery('');};
+ const save=()=>{if(!editing)return;const problem=saveCompanyUser(editing);if(problem){setError(problem);return;}setEditing(null);toast.success(isNew?'Usuario vinculado a la empresa.':'Vínculo actualizado.');};
+ const toggle=(m:CompanyUser)=>{if(m.isActive){setToggling(m);return;}const problem=saveCompanyUser(companyUserState(m,true,new Date().toISOString()));if(problem)toast.error(problem);else toast.success('Vínculo reactivado.');};
+ const columns:Column<CompanyUser>[]=[
+  {header:'ID',cell:m=>m.id,sort:m=>m.id},
+  {header:'USUARIO',cell:m=><div className="cell-stack"><strong>{user(m.userId)?.name??'Usuario no disponible'}</strong><small>{user(m.userId)?.email}</small></div>,sort:m=>user(m.userId)?.name??''},
+  {header:'ESTADO',cell:m=><StatusBadge status={m.isActive?'Activo':'Inactivo'}/>},
+  {header:'INGRESO',cell:m=>m.joinedAt?dateTime(m.joinedAt):'Sin fecha',sort:m=>m.joinedAt??''},
+  {header:'SALIDA',cell:m=>m.leftAt?dateTime(m.leftAt):'Sin fecha',sort:m=>m.leftAt??''},
+  {header:'ACCIONES',cell:m=><div className="row-actions"><button className="icon-button" aria-label={`Editar vínculo de ${user(m.userId)?.name}`} onClick={()=>open(m)}><Pencil size={15}/></button><button className="button-outline" aria-label={`${m.isActive?'Desactivar':'Activar'} vínculo de ${user(m.userId)?.name}`} onClick={()=>toggle(m)}><Power size={14}/>{m.isActive?'Desactivar':'Activar'}</button></div>},
+ ];
+ const normalized=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const available=userList.filter(u=>!rows.some(m=>m.userId===u.id)).filter(u=>normalized(`${u.name} ${u.email}`).includes(normalized(query)));
+ return <div className="space-y-4">
+  <div><h3 className="font-semibold">{company.name} · {company.branch}</h3><p className="text-xs text-muted-foreground">La vinculación pertenece solo a este establecimiento. Desactivarla no elimina la cuenta ni cambia sus otras empresas.</p>{!company.active&&<p className="text-sm text-warning mt-2">Esta empresa está inactiva; sus vínculos se conservan.</p>}</div>
+  {editing?<form className="space-y-4" noValidate onSubmit={e=>{e.preventDefault();save();}}>
+   <h4 className="font-semibold">{isNew?'Vincular usuario':'Editar vínculo'}</h4>
+   {isNew?<><label className="field-label">Buscar usuario registrado<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nombre o correo"/></label><div className="max-h-52 overflow-y-auto space-y-2" role="group" aria-label="Usuarios disponibles">{available.length?available.map(u=><label key={u.id} className="checkbox-label rounded-lg border border-border p-3"><input type="radio" name="company-user" value={u.id} checked={editing.userId===u.id} onChange={()=>{setEditing({...editing,userId:u.id});setError('');}}/><span><strong className="block">{u.name}</strong><small className="text-muted-foreground">{u.email}</small></span></label>):<p className="text-sm text-muted-foreground">No hay usuarios disponibles con esa búsqueda. Los ya vinculados se editan o reactivan desde el listado.</p>}</div>{editing.userId&&<p className="text-sm">Seleccionado: <strong>{user(editing.userId)?.name}</strong></p>}</>:<p className="text-sm"><strong>{user(editing.userId)?.name}</strong><br/>{user(editing.userId)?.email}</p>}
+   <label className="checkbox-label"><input type="checkbox" checked={editing.isActive} onChange={e=>{setEditing({...editing,isActive:e.target.checked,leftAt:e.target.checked?null:editing.leftAt});setError('');}}/>Vínculo activo</label>
+   <div className="form-grid"><label className="field-label">Fecha de ingreso (opcional)<input type="datetime-local" value={companyUserDateInput(editing.joinedAt)} onChange={e=>{setEditing({...editing,joinedAt:companyUserDateValue(e.target.value)});setError('');}}/></label><label className="field-label">Fecha de salida (opcional)<input type="datetime-local" disabled={editing.isActive} value={companyUserDateInput(editing.leftAt)} onChange={e=>{setEditing({...editing,leftAt:companyUserDateValue(e.target.value)});setError('');}}/></label></div>
+   <p className="text-xs text-muted-foreground">Fechas en horario de Ecuador. Puedes dejarlas vacías. La salida se permite solo cuando el vínculo está inactivo.</p>
+   {current&&<p className="text-xs text-muted-foreground">ID {current.id} · Creado: {dateTime(current.createdAt)} · Actualizado: {dateTime(current.updatedAt)}</p>}
+   {error&&<p role="alert" className="text-sm text-danger">{error}</p>}
+   <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={()=>setEditing(null)}>Cancelar</button><button type="submit" className="button-primary">{isNew?'Guardar vínculo':'Guardar cambios'}</button></div>
+  </form>:<><div className="flex items-center justify-between gap-2 flex-wrap"><p className="text-sm text-muted-foreground">{rows.length} vinculados · {rows.filter(m=>m.isActive).length} activos</p><button className="button-primary" onClick={()=>open({companyId:company.id,userId:'',isActive:true,joinedAt:null,leftAt:null})}><Plus size={16}/>Vincular usuario</button></div><DataTable rows={rows} columns={columns} rowKey={m=>String(m.id)} searchText={m=>`${user(m.userId)?.name} ${user(m.userId)?.email}`} searchPlaceholder="Buscar usuario vinculado…" filters={[{label:'Estado del vínculo',get:m=>m.isActive?'Activo':'Inactivo'}]} emptyTitle="No hay usuarios vinculados" emptyText="Vincula un usuario registrado a esta empresa."/></>}
+  <p className="text-xs text-muted-foreground">Demostración: no se envían invitaciones ni se modifican accesos reales. Los cambios se pierden al recargar.</p>
+  <ConfirmDialog open={!!toggling} onClose={()=>setToggling(null)} title="Desactivar vínculo" text={`Se desactivará el vínculo de ${user(toggling?.userId??'')?.name??''} únicamente con ${company.name} · ${company.branch}. Se registrará la salida de hoy; la cuenta y las otras vinculaciones se conservan.`} confirmLabel="Desactivar vínculo" onConfirm={()=>{if(!toggling)return;const problem=saveCompanyUser(companyUserState(toggling,false,new Date().toISOString()));if(problem)toast.error(problem);else toast.success('Vínculo desactivado.');}}/>
+ </div>;
 }

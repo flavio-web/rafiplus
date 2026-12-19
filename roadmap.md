@@ -13,3 +13,4 @@
 - [x] Portal del cliente, seguimiento público y registro con OTP.
 - [x] Empresas (SUPER_ADMIN): listado, registro con datos generales y activar/desactivar.
 - [x] Categorías de empresas (SUPER_ADMIN): listado, crear, editar y eliminar.
+- [x] Usuarios por empresa: vincular, editar fechas y activar/desactivar desde Empresas; sincronizar con Usuarios y roles y verificar.

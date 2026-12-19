@@ -197,3 +197,30 @@ export function companyError(c:Company,list:Company[]):string {
  if(c.email.trim()&&!/^\S+@\S+\.\S+$/.test(c.email.trim()))return 'Escribe un correo válido.';
  return '';
 }
+
+/** CompanyUser: relación entre entidades existentes. Los ids de empresa y usuario conservan el formato del demo. */
+export interface CompanyUser { id:number; companyId:string; userId:string; isActive:boolean; joinedAt:string|null; leftAt:string|null; createdAt:string; updatedAt:string }
+export type CompanyUserInput = Pick<CompanyUser,'companyId'|'userId'|'isActive'|'joinedAt'|'leftAt'> & {id?:number};
+export function seedCompanyUsers(users:AppUser[]):CompanyUser[] {
+ let id=0;return users.flatMap(u=>u.companies.map(companyId=>({id:++id,companyId,userId:u.id,isActive:true,joinedAt:null,leftAt:null,createdAt:'2026-12-01T14:00:00Z',updatedAt:'2026-12-01T14:00:00Z'})));
+}
+export function companyUserError(input:CompanyUserInput,list:CompanyUser[],companies:Company[],users:AppUser[]):string {
+ if(!companies.some(c=>c.id===input.companyId))return 'Selecciona una empresa registrada.';
+ if(!users.some(u=>u.id===input.userId))return 'Selecciona un usuario registrado.';
+ if(list.some(x=>x.id!==input.id&&x.companyId===input.companyId&&x.userId===input.userId))return 'Este usuario ya está vinculado a esta empresa. Edita o reactiva su vínculo.';
+ if([input.joinedAt,input.leftAt].some(d=>d!==null&&!Number.isFinite(Date.parse(d))))return 'Escribe fechas válidas.';
+ if(input.isActive&&input.leftAt!==null)return 'Un vínculo activo no debe tener fecha de salida.';
+ if(input.joinedAt&&input.leftAt&&Date.parse(input.leftAt)<Date.parse(input.joinedAt))return 'La salida no puede ser anterior al ingreso.';
+ return '';
+}
+export function upsertCompanyUser(list:CompanyUser[],input:CompanyUserInput,now:string):CompanyUser[] {
+ const old=list.find(x=>x.id===input.id);
+ const record:CompanyUser={...input,id:old?.id??list.reduce((max,x)=>Math.max(max,x.id),0)+1,createdAt:old?.createdAt??now,updatedAt:now};
+ return old?list.map(x=>x.id===old.id?record:x):[...list,record];
+}
+export function companyUserState(member:CompanyUser,active:boolean,now:string):CompanyUserInput {
+ return {...member,isActive:active,joinedAt:active?now:member.joinedAt,leftAt:active?null:now};
+}
+/** Fechas de formularios en Ecuador: no dependen de la zona horaria del dispositivo. */
+export function companyUserDateInput(iso:string|null):string {return iso?new Date(Date.parse(iso)-5*3600000).toISOString().slice(0,16):'';}
+export function companyUserDateValue(value:string):string|null {return value?`${value}:00-05:00`:null;}
