@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {Plus,Pencil,Power,ShieldCheck} from 'lucide-react';
+import {Plus,Pencil,Power,ShieldCheck,Trash2} from 'lucide-react';
 import {toast} from 'sonner';
 import {PageHeading,StatusBadge} from './shared';
-import {companyCategories,companyError,initials,type Company} from './data';
+import {companyError,categoryError,dateTime,initials,CATEGORY_NAME_MAX,type Company,type CompanyCategory} from './data';
 import {useRafi} from './context';
 import {DataTable,Modal,ConfirmDialog,Chip,type Column} from './kit';
 
@@ -11,7 +11,7 @@ const IN_USE='No puedes desactivar la empresa en la que estás trabajando. Cambi
 
 /** Administración de la plataforma (SUPER_ADMIN): registro de empresas con sus datos generales y control de acceso. */
 export function CompaniesAdmin(){
- const {companyList,saveCompany,company}=useRafi();const [editing,setEditing]=useState<Company|null>(null);const [error,setError]=useState('');const [toggling,setToggling]=useState<Company|null>(null);
+ const {companyList,saveCompany,company,categories}=useRafi();const companyCategories=categories.map(c=>c.name);const [editing,setEditing]=useState<Company|null>(null);const [error,setError]=useState('');const [toggling,setToggling]=useState<Company|null>(null);
  const isNew=!!editing&&!companyList.some(c=>c.id===editing.id);const roots=companyList.filter(c=>!c.parentId&&c.id!==editing?.id);const hasBranches=!!editing&&companyList.some(c=>c.parentId===editing.id);
  const active=companyList.filter(c=>c.active).length;
  const open=(c:Company)=>{setError('');setEditing(c);};
@@ -52,4 +52,29 @@ export function CompaniesAdmin(){
    <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={()=>setEditing(null)}>Cancelar</button><button className="button-primary" type="submit">{isNew?'Registrar empresa':'Guardar cambios'}</button></div>
   </form>}</Modal>
   <ConfirmDialog open={!!toggling} onClose={()=>setToggling(null)} onConfirm={()=>{if(!toggling)return;saveCompany({...toggling,active:false});toast.success(`${toggling.name} – ${toggling.branch} quedó inactiva.`);}} title="Desactivar empresa" text={toggling?`${toggling.name} – ${toggling.branch} dejará de aparecer para sus usuarios y no recibirá citas nuevas. Sus datos se conservan y puedes activarla cuando quieras.`:''} confirmLabel="Desactivar"/></>;
+}
+
+/** Catálogo de categorías de empresas (SUPER_ADMIN): listado, alta, edición y eliminación. */
+export function CompanyCategories(){
+ const {categories,saveCategory,removeCategory,companyList}=useRafi();const [editing,setEditing]=useState<{id?:number;name:string}|null>(null);const [error,setError]=useState('');const [deleting,setDeleting]=useState<CompanyCategory|null>(null);
+ const isNew=!!editing&&editing.id===undefined;const current=categories.find(c=>c.id===editing?.id);const uses=(c:CompanyCategory)=>companyList.filter(x=>x.categories.includes(c.name)).length;
+ const open=(c:{id?:number;name:string})=>{setError('');setEditing(c);};
+ const save=()=>{if(!editing)return;const problem=categoryError(editing.name,categories,editing.id);if(problem){setError(problem);return;}saveCategory(editing);setEditing(null);toast.success(isNew?'Categoría creada. En la demostración no se guarda al recargar.':'Categoría actualizada.');};
+ const columns:Column<CompanyCategory>[]=[
+  {header:'ID',cell:r=><strong>{r.id}</strong>,sort:r=>r.id},
+  {header:'NOMBRE',cell:r=><strong>{r.name}</strong>,sort:r=>r.name},
+  {header:'EMPRESAS',cell:r=>{const n=uses(r);return n?`${n} empresa${n>1?'s':''}`:'Sin empresas';},sort:uses},
+  {header:'CREADA',cell:r=>dateTime(r.createdAt),sort:r=>r.createdAt},
+  {header:'ACTUALIZADA',cell:r=>dateTime(r.updatedAt),sort:r=>r.updatedAt},
+  {header:'ACCIONES',align:'right',cell:r=><div className="row-actions"><button type="button" className="icon-button" title="Editar" aria-label={`Editar ${r.name}`} onClick={()=>open({id:r.id,name:r.name})}><Pencil size={15}/></button><button type="button" className="icon-button" title="Eliminar" aria-label={`Eliminar ${r.name}`} onClick={()=>setDeleting(r)}><Trash2 size={15}/></button></div>},
+ ];
+ return <><PageHeading title="Categorías de empresas" description="El catálogo con el que se clasifica cada taller de la plataforma."><Chip tone="info"><ShieldCheck size={12} className="inline mr-1"/>SUPER_ADMIN</Chip><button className="button-primary" onClick={()=>open({name:''})}><Plus size={16}/>Nueva categoría</button></PageHeading>
+  <DataTable rows={categories} columns={columns} rowKey={r=>String(r.id)} searchText={r=>`${r.id} ${r.name}`} searchPlaceholder="Buscar categoría…" emptyTitle={categories.length?'No encontramos categorías':'Aún no hay categorías'} emptyText={categories.length?'Prueba con otra búsqueda.':'Crea la primera para clasificar a las empresas.'} toolbar={<span className="text-xs text-muted-foreground" role="status">{categories.length} {categories.length===1?'categoría':'categorías'}</span>}/>
+  <Modal open={!!editing} onClose={()=>setEditing(null)} title={isNew?'Nueva categoría':'Editar categoría'}>{editing&&<form className="space-y-4" noValidate onSubmit={e=>{e.preventDefault();save();}}>
+   <label className="field-label">Nombre<input autoFocus value={editing.name} maxLength={CATEGORY_NAME_MAX} onChange={e=>{setEditing({...editing,name:e.target.value});setError('');}} placeholder="Ej. Aire acondicionado"/></label>
+   {error&&<p role="alert" className="text-sm text-danger">{error}</p>}
+   {current&&<p className="text-xs text-muted-foreground">ID {current.id} · Creada el {dateTime(current.createdAt)} · Actualizada el {dateTime(current.updatedAt)}. Si cambias el nombre, se actualiza en las empresas que ya la tienen.</p>}
+   <div className="flex justify-end gap-2"><button type="button" className="button-outline" onClick={()=>setEditing(null)}>Cancelar</button><button className="button-primary" type="submit">{isNew?'Crear categoría':'Guardar cambios'}</button></div>
+  </form>}</Modal>
+  <ConfirmDialog open={!!deleting} onClose={()=>setDeleting(null)} onConfirm={()=>{if(!deleting)return;removeCategory(deleting.id);toast.success(`Se eliminó «${deleting.name}».`);}} title="Eliminar categoría" text={deleting?(uses(deleting)?`«${deleting.name}» está asignada a ${uses(deleting)} empresa${uses(deleting)>1?'s':''}. Al eliminarla también se quita de esas empresas.`:`«${deleting.name}» no está asignada a ninguna empresa.`):''} confirmLabel="Eliminar"/></>;
 }

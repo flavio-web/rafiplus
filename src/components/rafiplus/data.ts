@@ -169,7 +169,21 @@ export function vehicleEditError(vehicle:Vehicle,list:Vehicle[]):string {
 }
 
 /** Administración de la plataforma: una empresa inactiva no se puede elegir ni recibe citas; las sucursales comparten el RUC de su empresa principal. */
-export const companyCategories = ['Lubricadora','Mecánica general','Frenos y suspensión','Electricidad','Enderezada y pintura','Llantas y alineación'];
+/** Categorías de empresas: catálogo de la plataforma. Las empresas guardan el nombre, por eso renombrar o eliminar se propaga desde RafiProvider. */
+export interface CompanyCategory { id: number; name: string; createdAt: string; updatedAt: string }
+export const companyCategories: CompanyCategory[] = [
+ { id:1, name:'Lubricadora', createdAt:'2026-03-02T14:10:00Z', updatedAt:'2026-03-02T14:10:00Z' },
+ { id:2, name:'Mecánica general', createdAt:'2026-03-02T14:12:00Z', updatedAt:'2026-08-19T20:35:00Z' },
+ { id:3, name:'Frenos y suspensión', createdAt:'2026-03-02T14:15:00Z', updatedAt:'2026-03-02T14:15:00Z' },
+ { id:4, name:'Electricidad', createdAt:'2026-04-11T16:40:00Z', updatedAt:'2026-04-11T16:40:00Z' },
+ { id:5, name:'Enderezada y pintura', createdAt:'2026-06-23T15:05:00Z', updatedAt:'2026-10-07T21:20:00Z' },
+ { id:6, name:'Llantas y alineación', createdAt:'2026-09-30T13:25:00Z', updatedAt:'2026-09-30T13:25:00Z' },
+];
+export const CATEGORY_NAME_MAX = 60;
+export function categoryError(name:string,list:CompanyCategory[],currentId?:number) { if(!name.trim())return 'Escribe el nombre de la categoría.'; if(name.trim().length>CATEGORY_NAME_MAX)return `El nombre admite hasta ${CATEGORY_NAME_MAX} caracteres.`; if(list.some(x=>x.id!==currentId&&plain(x.name)===plain(name)))return 'Ya existe una categoría con ese nombre.'; return ''; }
+export function nextCategoryId(list:CompanyCategory[]) { return list.reduce((max,c)=>Math.max(max,c.id),0)+1; }
+/** Fecha y hora en horario de Ecuador (UTC-5), igual en servidor y navegador. */
+export function dateTime(iso:string) { const d=new Date(new Date(iso).getTime()-5*3600000); const p=(n:number)=>String(n).padStart(2,'0'); return `${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; }
 export function activeCompanies(list:Company[]) { return list.filter(c=>c.active); }
 export function companyError(c:Company,list:Company[]):string {
  const flat=(t:string)=>t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); const root=(x:Company)=>x.parentId??x.id;

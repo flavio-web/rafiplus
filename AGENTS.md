@@ -42,3 +42,4 @@ use the editor.
 - Keep technicians and skills in RafiProvider; an order stores its technicians as a list set through assignTechnicians, because the `technician` label must always mirror that list.
 - Every image input uses PhotoSource from kit.tsx (file upload plus live camera capture); never add a bare file input for images, so both options stay available everywhere.
 - Read companies from RafiProvider (`companyList`, `saveCompany`), never from the static seed in screens, because the platform admin can register, edit and deactivate them and inactive ones must disappear from pickers.
+- Read company categories from RafiProvider (`categories`, `saveCategory`, `removeCategory`); companies reference them by name, so renames and deletions must go through those functions to stay in sync.
